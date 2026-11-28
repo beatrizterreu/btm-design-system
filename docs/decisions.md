@@ -1,0 +1,12 @@
+# Decisions
+
+A short log of the decisions behind BTM, so the reasoning stays next to the work.
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | Tokens in W3C DTCG JSON in this repo are the source of truth | One place to define, everything else is generated |
+| 2 | Sync is bidirectional, Git is the referee | Designers can work in Figma, nothing is lost or overwritten silently |
+| 3 | Three token layers: primitive, semantic, component | Simple enough to learn, scales to light and dark |
+| 4 | figma-cli instead of Tokens Studio | Free, no API key, works with Claude Code |
+| 5 | Light and dark themes from day one | Figma free plan allows one mode per collection, so themes live in code and are applied to Figma on import |
+| 6 | Public repo, free tools only | Keeps GitHub Actions free and the work visible |
