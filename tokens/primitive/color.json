@@ -1,0 +1,115 @@
+{
+  "color": {
+    "$type": "color",
+    "white": {
+      "$value": "#FFFFFF"
+    },
+    "teal": {
+      "50": {
+        "$value": "#F0FDFA"
+      },
+      "100": {
+        "$value": "#CCFBF1"
+      },
+      "200": {
+        "$value": "#99F6E4"
+      },
+      "300": {
+        "$value": "#5EEAD4"
+      },
+      "400": {
+        "$value": "#2DD4BF"
+      },
+      "500": {
+        "$value": "#14B8A6"
+      },
+      "600": {
+        "$value": "#0D9488"
+      },
+      "700": {
+        "$value": "#0F766E"
+      },
+      "800": {
+        "$value": "#115E59"
+      },
+      "900": {
+        "$value": "#134E4A"
+      },
+      "950": {
+        "$value": "#042F2E"
+      }
+    },
+    "slate": {
+      "50": {
+        "$value": "#F8FAFC"
+      },
+      "100": {
+        "$value": "#F1F5F9"
+      },
+      "200": {
+        "$value": "#E2E8F0"
+      },
+      "300": {
+        "$value": "#CBD5E1"
+      },
+      "400": {
+        "$value": "#94A3B8"
+      },
+      "500": {
+        "$value": "#64748B"
+      },
+      "600": {
+        "$value": "#475569"
+      },
+      "700": {
+        "$value": "#334155"
+      },
+      "800": {
+        "$value": "#1E293B"
+      },
+      "900": {
+        "$value": "#0F172A"
+      },
+      "950": {
+        "$value": "#020617"
+      },
+      "$description": "Neutral scale. Cool grey that pairs with teal."
+    },
+    "orange": {
+      "50": {
+        "$value": "#FFF7ED"
+      },
+      "100": {
+        "$value": "#FFEDD5"
+      },
+      "200": {
+        "$value": "#FED7AA"
+      },
+      "300": {
+        "$value": "#FDBA74"
+      },
+      "400": {
+        "$value": "#FB923C"
+      },
+      "500": {
+        "$value": "#F97316"
+      },
+      "600": {
+        "$value": "#EA580C"
+      },
+      "700": {
+        "$value": "#C2410C"
+      },
+      "800": {
+        "$value": "#9A3412"
+      },
+      "900": {
+        "$value": "#7C2D12"
+      },
+      "950": {
+        "$value": "#431407"
+      },
+      "$description": "Accent scale. Complementary to teal, for highlights only."
+    }
+  }
+}

@@ -10,3 +10,5 @@ A short log of the decisions behind BTM, so the reasoning stays next to the work
 | 4 | figma-cli instead of Tokens Studio | Free, no API key, works with Claude Code |
 | 5 | Light and dark themes from day one | Figma free plan allows one mode per collection, so themes live in code and are applied to Figma on import |
 | 6 | Public repo, free tools only | Keeps GitHub Actions free and the work visible |
+| 7 | Neutral scale: slate. Accent scale: orange | Slate is a cool grey that pairs with teal; orange is its complement, used sparingly for highlights |
+| 8 | Same semantic roles in light and dark (proposal, to review) | Components only use semantic tokens, so switching theme never touches them. All text pairs pass WCAG AA |

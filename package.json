@@ -1,0 +1,14 @@
+{
+  "name": "btm-design-system",
+  "version": "0.1.0",
+  "description": "BTM Design System: tokens, Figma and code in sync",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "style-dictionary": "^5.8.0"
+  }
+}

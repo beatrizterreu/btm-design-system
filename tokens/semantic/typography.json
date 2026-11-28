@@ -1,0 +1,85 @@
+{
+  "text-style": {
+    "$type": "typography",
+    "display": {
+      "$value": {
+        "fontFamily": "{font.family.heading}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": "{font.size.56}",
+        "lineHeight": "{font.line-height.64}",
+        "letterSpacing": "{font.letter-spacing.tight-4}"
+      },
+      "$description": "One per view, maximum."
+    },
+    "h1": {
+      "$value": {
+        "fontFamily": "{font.family.heading}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": "{font.size.40}",
+        "lineHeight": "{font.line-height.48}",
+        "letterSpacing": "{font.letter-spacing.tight-3}"
+      },
+      "$description": "Page title."
+    },
+    "h2": {
+      "$value": {
+        "fontFamily": "{font.family.heading}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": "{font.size.32}",
+        "lineHeight": "{font.line-height.40}",
+        "letterSpacing": "{font.letter-spacing.tight-2}"
+      },
+      "$description": "Section title."
+    },
+    "h3": {
+      "$value": {
+        "fontFamily": "{font.family.heading}",
+        "fontWeight": "{font.weight.medium}",
+        "fontSize": "{font.size.24}",
+        "lineHeight": "{font.line-height.32}",
+        "letterSpacing": "{font.letter-spacing.tight-1}"
+      },
+      "$description": "Subsection title."
+    },
+    "body-l": {
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "{font.size.18}",
+        "lineHeight": "{font.line-height.28}",
+        "letterSpacing": "{font.letter-spacing.none}"
+      },
+      "$description": "Intros and comfortable reading."
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "{font.size.16}",
+        "lineHeight": "{font.line-height.24}",
+        "letterSpacing": "{font.letter-spacing.none}"
+      },
+      "$description": "Main text. Paragraphs of 45 to 75 characters, left aligned."
+    },
+    "label": {
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.semibold}",
+        "fontSize": "{font.size.14}",
+        "lineHeight": "{font.line-height.20}",
+        "letterSpacing": "{font.letter-spacing.none}"
+      },
+      "$description": "Labels and short emphasis."
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.family.body}",
+        "fontWeight": "{font.weight.regular}",
+        "fontSize": "{font.size.12}",
+        "lineHeight": "{font.line-height.16}",
+        "letterSpacing": "{font.letter-spacing.none}"
+      },
+      "$description": "Secondary content only."
+    }
+  }
+}

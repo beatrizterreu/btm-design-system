@@ -1,0 +1,75 @@
+{
+  "color": {
+    "$type": "color",
+    "background": {
+      "page": {
+        "$value": "{color.white}",
+        "$description": "Main page background."
+      },
+      "surface": {
+        "$value": "{color.slate.50}",
+        "$description": "Cards and raised areas."
+      },
+      "subtle": {
+        "$value": "{color.teal.50}",
+        "$description": "Panels and highlighted areas."
+      }
+    },
+    "text": {
+      "default": {
+        "$value": "{color.slate.900}",
+        "$description": "Main text."
+      },
+      "muted": {
+        "$value": "{color.slate.600}",
+        "$description": "Secondary text and captions."
+      },
+      "brand": {
+        "$value": "{color.teal.900}",
+        "$description": "Titles and links."
+      },
+      "on-action": {
+        "$value": "{color.white}",
+        "$description": "Text on primary actions."
+      }
+    },
+    "border": {
+      "default": {
+        "$value": "{color.teal.600}",
+        "$description": "Functional borders for controls."
+      },
+      "subtle": {
+        "$value": "{color.slate.200}",
+        "$description": "Dividers and decorative borders."
+      }
+    },
+    "action": {
+      "default": {
+        "$value": "{color.teal.700}",
+        "$description": "Primary buttons and links."
+      },
+      "hover": {
+        "$value": "{color.teal.800}",
+        "$description": "Stronger emphasis on hover."
+      },
+      "pressed": {
+        "$value": "{color.teal.900}",
+        "$description": "Feedback when pressing an action."
+      }
+    },
+    "accent": {
+      "default": {
+        "$value": "{color.orange.700}",
+        "$description": "Highlights and badges. Use sparingly."
+      },
+      "subtle": {
+        "$value": "{color.orange.50}",
+        "$description": "Soft accent background."
+      },
+      "text": {
+        "$value": "{color.orange.800}",
+        "$description": "Accent text on page background."
+      }
+    }
+  }
+}

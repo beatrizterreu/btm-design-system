@@ -1,0 +1,108 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "heading": {
+        "$value": [
+          "Space Grotesk",
+          "sans-serif"
+        ],
+        "$description": "Geometric, with personality. Headings only."
+      },
+      "body": {
+        "$value": [
+          "Inter",
+          "-apple-system",
+          "system-ui",
+          "Segoe UI",
+          "sans-serif"
+        ],
+        "$description": "Text and interface."
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "semibold": {
+        "$value": 600
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "12": {
+        "$value": "12px"
+      },
+      "14": {
+        "$value": "14px"
+      },
+      "16": {
+        "$value": "16px"
+      },
+      "18": {
+        "$value": "18px"
+      },
+      "24": {
+        "$value": "24px"
+      },
+      "32": {
+        "$value": "32px"
+      },
+      "40": {
+        "$value": "40px"
+      },
+      "56": {
+        "$value": "56px"
+      }
+    },
+    "line-height": {
+      "$type": "dimension",
+      "16": {
+        "$value": "16px"
+      },
+      "20": {
+        "$value": "20px"
+      },
+      "24": {
+        "$value": "24px"
+      },
+      "28": {
+        "$value": "28px"
+      },
+      "32": {
+        "$value": "32px"
+      },
+      "40": {
+        "$value": "40px"
+      },
+      "48": {
+        "$value": "48px"
+      },
+      "64": {
+        "$value": "64px"
+      }
+    },
+    "letter-spacing": {
+      "$type": "dimension",
+      "none": {
+        "$value": "0em"
+      },
+      "tight-1": {
+        "$value": "-0.005em"
+      },
+      "tight-2": {
+        "$value": "-0.01em"
+      },
+      "tight-3": {
+        "$value": "-0.015em"
+      },
+      "tight-4": {
+        "$value": "-0.02em"
+      }
+    }
+  }
+}
