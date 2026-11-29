@@ -1,0 +1,33 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "sm": { "$value": "4px" },
+    "md": { "$value": "8px" },
+    "lg": { "$value": "16px" },
+    "xl": { "$value": "24px" },
+    "full": { "$value": "999px", "$description": "Pill shape." }
+  },
+  "space": {
+    "$type": "dimension",
+    "xs": { "$value": "4px" },
+    "sm": { "$value": "8px" },
+    "md": { "$value": "16px" },
+    "lg": { "$value": "32px" },
+    "xl": { "$value": "64px" },
+    "2xl": { "$value": "96px" },
+    "3xl": { "$value": "128px" }
+  },
+  "border-width": {
+    "$type": "dimension",
+    "default": { "$value": "2px" }
+  },
+  "duration": {
+    "$type": "duration",
+    "default": { "$value": "300ms" },
+    "slow": { "$value": "500ms" }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "standard": { "$value": [0.4, 0, 0.2, 1], "$description": "Default easing for UI transitions." }
+  }
+}

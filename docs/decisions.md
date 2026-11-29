@@ -12,3 +12,6 @@ A short log of the decisions behind BTM, so the reasoning stays next to the work
 | 6 | Public repo, free tools only | Keeps GitHub Actions free and the work visible |
 | 7 | Neutral scale: slate. Accent scale: orange | Slate is a cool grey that pairs with teal; orange is its complement, used sparingly for highlights |
 | 8 | Same semantic roles in light and dark (proposal, to review) | Components only use semantic tokens, so switching theme never touches them. All text pairs pass WCAG AA |
+| 9 | Dimension primitives (radius, space, border width, motion) taken from the portfolio CSS | Reuse real values already in use instead of inventing a new scale |
+| 10 | Button: primary, secondary and neutral variants; md and sm sizes; focus, pressed and disabled states | Based on the portfolio button. Primary moves from teal 600 (3.74:1) to teal 700 (5.47:1) to pass WCAG AA. Light and outline-light variants are replaced by the dark theme |
+| 11 | Component tokens may hold raw values when no primitive fits (button padding 12/28 and 8/20, font size 15px) | Keeps the portfolio look exactly. Review when the spacing scale grows |

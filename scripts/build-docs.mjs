@@ -39,6 +39,7 @@ const primType = flatten(read('primitive/typography.json'));
 const light = flatten(read('semantic/color.light.json'));
 const dark = flatten(read('semantic/color.dark.json'));
 const textStyles = flatten(read('semantic/typography.json'));
+const button = flatten(read('component/button.json'));
 const prims = [primColor, primType];
 
 // ---------- contrast ----------
@@ -153,6 +154,42 @@ function fontFamilies() {
   }).join('');
 }
 
+
+function buttonSection() {
+  const arrow = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const variants = [
+    ['primary', 'Main action. One per view, ideally.'],
+    ['secondary', 'Alternative action next to a primary one.'],
+    ['neutral', 'Strong action that is not the brand color, e.g. in navigation.'],
+  ];
+  const row = (v) => `
+    <div class="btn-row">
+      <div class="specimen-meta"><strong>${v[0]}</strong><div class="muted text-caption">${esc(v[1])}</div><code class="text-caption">.btm-button--${v[0]}</code></div>
+      <div class="btn-demo">
+        <button class="btm-button btm-button--${v[0]}">Label</button>
+        <button class="btm-button btm-button--${v[0]}">View case ${arrow}</button>
+        <button class="btm-button btm-button--${v[0]} btm-button--sm">Small ${arrow}</button>
+        <button class="btm-button btm-button--${v[0]}" disabled>Disabled</button>
+      </div>
+    </div>`;
+  const tokenRows = [...button.values()].map((t) => {
+    const v = refOf(t.value) ? `<code>${esc(refOf(t.value))}</code>` : `<code>${esc(Array.isArray(t.value) ? t.value.join(', ') : t.value)}</code>`;
+    return `<tr><td><code>${esc(cssVar(t.path))}</code>${t.description ? `<div class="muted text-caption">${esc(t.description)}</div>` : ''}</td><td>${v}</td></tr>`;
+  }).join('');
+  return `
+    <p class="lead">Based on the portfolio button, with better contrast, focus, pressed and disabled states. It only uses tokens, so it follows the theme automatically. Hover, press and tab through them to see the states.</p>
+    ${variants.map(row).join('')}
+    <h3 class="text-h3" style="margin-top:48px">Usage</h3>
+    <pre><code>&lt;link rel="stylesheet" href="css/light.css"&gt;
+&lt;link rel="stylesheet" href="css/dark.css"&gt;
+&lt;link rel="stylesheet" href="css/components/button.css"&gt;
+
+&lt;button class="btm-button btm-button--primary"&gt;Label&lt;/button&gt;
+&lt;a class="btm-button btm-button--secondary btm-button--sm" href="#"&gt;Label&lt;/a&gt;</code></pre>
+    <h3 class="text-h3" style="margin-top:48px">Tokens</h3>
+    <div class="table-wrap"><table><thead><tr><th>Token</th><th>Value</th></tr></thead><tbody>${tokenRows}</tbody></table></div>`;
+}
+
 // ---------- page ----------
 const built = new Date().toISOString().slice(0, 10);
 const html = `<!DOCTYPE html>
@@ -167,6 +204,7 @@ const html = `<!DOCTYPE html>
 <link rel="stylesheet" href="css/light.css">
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/text-styles.css">
+<link rel="stylesheet" href="css/components/button.css">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--color-background-page); color: var(--color-text-default); font-family: var(--font-family-body); font-size: 16px; line-height: 24px; }
@@ -202,6 +240,10 @@ const html = `<!DOCTYPE html>
   .specimen { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--color-border-subtle); }
   .specimen-meta { display: flex; flex-direction: column; gap: 2px; }
   @media (max-width: 720px) { .specimen { grid-template-columns: 1fr; } nav { display: none; } }
+  .btn-row { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--color-border-subtle); }
+  .btn-demo { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  pre { background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 12px; padding: 16px; overflow-x: auto; }
+  @media (max-width: 720px) { .btn-row { grid-template-columns: 1fr; } }
   footer { margin-top: 64px; color: var(--color-text-muted); font-size: 14px; }
   footer a { color: var(--color-action-default); }
 </style>
@@ -209,7 +251,7 @@ const html = `<!DOCTYPE html>
 <body>
 <header class="top">
   <div class="brand">BTM</div>
-  <nav><a href="#color">Color</a><a href="#semantic">Semantic</a><a href="#typography">Typography</a></nav>
+  <nav><a href="#color">Color</a><a href="#semantic">Semantic</a><a href="#typography">Typography</a><a href="#button">Button</a></nav>
   <button class="toggle" id="theme">Dark theme</button>
 </header>
 <main>
@@ -239,6 +281,12 @@ const html = `<!DOCTYPE html>
     ${typeSpecimens()}
   </section>
 
+  <section id="button">
+    <div class="eyebrow">Components</div>
+    <h2 class="text-h1">Button</h2>
+    ${buttonSection()}
+  </section>
+
   <footer>Generated from the tokens on ${built}. <a href="https://github.com/beatrizterreu/btm-design-system">View the repo on GitHub</a></footer>
 </main>
 <script>
@@ -258,7 +306,8 @@ const html = `<!DOCTYPE html>
 </html>
 `;
 
-mkdirSync(join(SITE, 'css'), { recursive: true });
+mkdirSync(join(SITE, 'css', 'components'), { recursive: true });
+copyFileSync(join(ROOT, 'build/css/components/button.css'), join(SITE, 'css/components/button.css'));
 for (const f of ['light.css', 'dark.css', 'text-styles.css']) copyFileSync(join(ROOT, 'build/css', f), join(SITE, 'css', f));
 writeFileSync(join(SITE, 'index.html'), html);
 console.log('✔︎ site/index.html');

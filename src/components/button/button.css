@@ -1,0 +1,106 @@
+/* BTM Button
+   Uses only BTM tokens, so it follows light and dark automatically.
+
+   <button class="btm-button btm-button--primary">Label</button>
+   <a class="btm-button btm-button--secondary btm-button--sm" href="#">Label <svg>...</svg></a>
+
+   Variants: --primary (default), --secondary, --neutral
+   Sizes:    --md (default), --sm
+   Disabled: [disabled] on <button>, aria-disabled="true" on <a>
+*/
+
+.btm-button {
+  --_bg: var(--button-primary-bg);
+  --_bg-hover: var(--button-primary-bg-hover);
+  --_bg-pressed: var(--button-primary-bg-pressed);
+  --_text: var(--button-primary-text);
+  --_text-hover: var(--button-primary-text);
+  --_border: var(--button-primary-border);
+  --_border-hover: var(--button-primary-border-hover);
+  --_border-pressed: var(--button-primary-border-pressed);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--button-gap);
+  padding: var(--button-size-md-padding-y) var(--button-size-md-padding-x);
+  border: var(--button-border-width) solid var(--_border);
+  border-radius: var(--button-radius);
+  background: var(--_bg);
+  color: var(--_text);
+  font-family: var(--font-family-body);
+  font-size: var(--button-size-md-font-size);
+  font-weight: var(--button-font-weight);
+  line-height: var(--button-line-height);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--button-duration) var(--button-easing),
+    border-color var(--button-duration) var(--button-easing),
+    color var(--button-duration) var(--button-easing);
+}
+
+.btm-button svg {
+  flex-shrink: 0;
+  transition: transform var(--button-duration) var(--button-easing);
+}
+
+.btm-button:hover {
+  background: var(--_bg-hover);
+  border-color: var(--_border-hover);
+  color: var(--_text-hover);
+}
+.btm-button:hover svg { transform: translateX(var(--button-icon-shift)); }
+
+.btm-button:active {
+  background: var(--_bg-pressed);
+  border-color: var(--_border-pressed);
+  color: var(--_text-hover);
+}
+
+.btm-button:focus-visible {
+  outline: var(--button-focus-ring-width) solid var(--button-focus-ring-color);
+  outline-offset: var(--button-focus-ring-offset);
+}
+
+.btm-button:disabled,
+.btm-button[aria-disabled="true"] {
+  opacity: var(--button-disabled-opacity);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Variants */
+.btm-button--secondary {
+  --_bg: var(--button-secondary-bg);
+  --_bg-hover: var(--button-secondary-bg-hover);
+  --_bg-pressed: var(--button-secondary-bg-pressed);
+  --_text: var(--button-secondary-text);
+  --_text-hover: var(--button-secondary-text);
+  --_border: var(--button-secondary-border);
+  --_border-hover: var(--button-secondary-border-hover);
+  --_border-pressed: var(--button-secondary-border-pressed);
+}
+
+.btm-button--neutral {
+  --_bg: var(--button-neutral-bg);
+  --_bg-hover: var(--button-neutral-bg-hover);
+  --_bg-pressed: var(--button-neutral-bg-pressed);
+  --_text: var(--button-neutral-text);
+  --_text-hover: var(--button-neutral-text-hover);
+  --_border: var(--button-neutral-border);
+  --_border-hover: var(--button-neutral-border-hover);
+  --_border-pressed: var(--button-neutral-border-pressed);
+}
+
+/* Sizes */
+.btm-button--sm {
+  padding: var(--button-size-sm-padding-y) var(--button-size-sm-padding-x);
+  font-size: var(--button-size-sm-font-size);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btm-button, .btm-button svg { transition: none; }
+  .btm-button:hover svg { transform: none; }
+}

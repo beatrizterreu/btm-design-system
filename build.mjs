@@ -45,11 +45,12 @@ for (const theme of THEMES) {
       'tokens/primitive/**/*.json',
       'tokens/semantic/typography.json',
       `tokens/semantic/color.${theme}.json`,
+      'tokens/component/**/*.json',
     ],
     platforms: {
       // Web: CSS custom properties
       css: {
-        transforms: ['attribute/cti', 'name/kebab', 'color/css', 'fontFamily/css'],
+        transforms: ['attribute/cti', 'name/kebab', 'color/css', 'fontFamily/css', 'cubicBezier/css'],
         buildPath: 'build/css/',
         files: [
           {
@@ -113,3 +114,11 @@ for (const theme of THEMES) {
 
   await sd.buildAllPlatforms();
 }
+
+// Component styles are hand-written CSS that only uses tokens: copy them into build/.
+import { mkdirSync, copyFileSync, readdirSync } from 'node:fs';
+mkdirSync('build/css/components', { recursive: true });
+for (const dir of readdirSync('src/components')) {
+  copyFileSync(`src/components/${dir}/${dir}.css`, `build/css/components/${dir}.css`);
+}
+console.log('\ncomponents\n✔︎ build/css/components/');
