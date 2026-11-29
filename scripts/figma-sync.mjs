@@ -17,7 +17,15 @@
 //      variables; letter spacing is set in percent (-0.02em -> -2%).
 //
 // Names mirror the token path with slashes. Missing items are created,
-// existing items with the same name are updated. Nothing is ever deleted.
+// existing items with the same name are updated. Nothing is deleted unless
+// --prune is passed.
+//
+// --prune deletes variables in Primitives/Semantic and text-style/* styles
+// that are no longer in the repo. Items still used by layers are skipped
+// unless --force is passed too. Works with --dry-run.
+//
+// --check exits with code 1 when Figma differs from the repo (use with
+// --dry-run; with --prune, items to prune count as a difference).
 //
 // The cleanup report (always read-only) lists every local variable and local
 // style that does NOT come from the repo, the layers that use it, and a
@@ -25,6 +33,7 @@
 //
 // Usage:
 //   node scripts/figma-sync.mjs --dry-run            # show the sync plan, write nothing
+//   node scripts/figma-sync.mjs --dry-run --prune    # ... including what would be deleted
 //   node scripts/figma-sync.mjs --dry-run --report   # plan + cleanup report, write nothing
 //   node scripts/figma-sync.mjs --report-only        # cleanup report only
 //   node scripts/figma-sync.mjs                      # APPLY the sync (writes to Figma)
@@ -37,20 +46,15 @@
 //
 // Requires: figma-cli daemon running and the FigCli plugin open in that file.
 
-import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import {
+  tokenPath as T, PRIMITIVES as PRIMITIVES_NAME, SEMANTIC as SEMANTIC_NAME, TEXT_STYLE_PREFIX,
+  SYNCED_FONT_GROUPS, WEIGHT_STYLES, flatten, aliasRef, resolveValue, normalizeHex, hexToRgba, px,
+  letterSpacing, fontFamilyName, figmaEval, FIGMA_HELPERS, EXPECTED_FILE, requireFigmaCli,
+} from './lib/figma-common.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const T = p => join(ROOT, 'tokens', p);
-const FIGMA_CLI_DIR = process.env.FIGMA_CLI_DIR || join(homedir(), 'Projects/figma-cli');
-const FIGMA_CLI = join(FIGMA_CLI_DIR, 'src/index.js');
-const EXPECTED_FILE = process.env.FIGMA_FILE || 'BTM';
-
-const PRIMITIVES = { name: 'Primitives', mode: 'Base' };
-const SEMANTIC = { name: 'Semantic' };
+const PRIMITIVES = { name: PRIMITIVES_NAME, mode: 'Base' };
+const SEMANTIC = { name: SEMANTIC_NAME };
 
 const args = process.argv.slice(2);
 const argValue = flag => {
@@ -59,6 +63,9 @@ const argValue = flag => {
   return args[i].includes('=') ? args[i].split('=')[1] : args[i + 1];
 };
 const DRY_RUN = args.includes('--dry-run');
+const PRUNE = args.includes('--prune');
+const FORCE = args.includes('--force');
+const CHECK = args.includes('--check');
 const REPORT_ONLY = args.includes('--report-only');
 const REPORT = REPORT_ONLY || args.includes('--report');
 const JSON_OUT = argValue('--json');
@@ -67,77 +74,18 @@ if (!['light', 'dark'].includes(THEME)) {
   console.error(`--theme must be "light" or "dark", got "${THEME}"`);
   process.exit(1);
 }
+if (CHECK && !DRY_RUN) {
+  console.error('--check only makes sense with --dry-run');
+  process.exit(1);
+}
 SEMANTIC.mode = THEME === 'dark' ? 'Dark' : 'Light';
 const RUN_ID = `${process.pid}-${Date.now()}`;
 
-// ---------------------------------------------------------------- tokens ---
-
-// Flatten a DTCG file into a Map "a.b.c" -> { path, type, value, description }.
-// $type is inherited from parent groups.
-function flatten(file) {
-  const tree = JSON.parse(readFileSync(file, 'utf8'));
-  const flat = new Map();
-  (function walk(node, path, inheritedType) {
-    const type = node.$type || inheritedType;
-    for (const [key, child] of Object.entries(node)) {
-      if (key.startsWith('$') || typeof child !== 'object' || child === null) continue;
-      const p = [...path, key];
-      if ('$value' in child) {
-        flat.set(p.join('.'), { path: p, type: child.$type || type, value: child.$value, description: child.$description || '' });
-      } else {
-        walk(child, p, type);
-      }
-    }
-  })(tree, [], undefined);
-  return flat;
-}
-
-const aliasRef = v => (typeof v === 'string' && v.match(/^\{(.+)\}$/) || [])[1] || null;
-
-// Follow {alias} chains through any of the given token maps.
-function resolveValue(v, maps, where, seen = new Set()) {
-  const ref = aliasRef(v);
-  if (!ref) return v;
-  const hit = maps.map(m => m.get(ref)).find(Boolean);
-  if (!hit || seen.has(ref)) throw new Error(`Unresolvable alias ${v} in ${where}`);
-  seen.add(ref);
-  return resolveValue(hit.value, maps, where, seen);
-}
-
-function normalizeHex(v) {
-  if (typeof v !== 'string') return null;
-  let h = v.trim().replace(/^#/, '').toUpperCase();
-  if (/^[0-9A-F]{3}$/.test(h)) h = h.split('').map(c => c + c).join('');
-  if (/^[0-9A-F]{6}([0-9A-F]{2})?$/.test(h)) return '#' + (h.endsWith('FF') && h.length === 8 ? h.slice(0, 6) : h);
-  return null;
-}
-
-function hexToRgba(hex) {
-  const h = hex.slice(1);
-  const n = i => parseInt(h.slice(i, i + 2), 16) / 255;
-  return { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) : 1 };
-}
-
-function px(v, where) {
-  if (typeof v === 'number') return v;
-  const m = typeof v === 'string' && v.trim().match(/^(-?\d+(?:\.\d+)?)px$/);
-  if (!m) throw new Error(`${where}: expected a px value, got ${JSON.stringify(v)}`);
-  return Number(m[1]);
-}
-
-function letterSpacing(v, where) {
-  const m = typeof v === 'string' && v.trim().match(/^(-?\d*(?:\.\d+)?)(em|px|%)$/);
-  if (!m) throw new Error(`${where}: unsupported letter spacing ${JSON.stringify(v)}`);
-  const n = Number(m[1]);
-  if (m[2] === 'em') return { unit: 'PERCENT', value: Math.round(n * 10000) / 100 }; // -0.02em -> -2
-  if (m[2] === '%') return { unit: 'PERCENT', value: n };
-  return { unit: 'PIXELS', value: n };
-}
-
 const varName = path => path.join('/');
 
-// Primitives: color + the four typography groups the spec asks for.
-// Letter spacing is not a variable: it is applied to text styles in percent.
+// ---------------------------------------------------------------- tokens ---
+
+// Primitives: color + the typography groups that live in Figma.
 function loadPrimitives() {
   const color = flatten(T('primitive/color.json'));
   const typo = flatten(T('primitive/typography.json'));
@@ -149,15 +97,15 @@ function loadPrimitives() {
     entries.push({ name: varName(t.path), type: 'COLOR', value: hexToRgba(hex), label: hex, description: t.description });
   }
   const groups = {
-    family: { type: 'STRING', scopes: ['FONT_FAMILY'], conv: v => (Array.isArray(v) ? v[0] : String(v).split(',')[0].trim().replace(/^["']|["']$/g, '')) },
+    family: { type: 'STRING', scopes: ['FONT_FAMILY'], conv: v => fontFamilyName(v) },
     weight: { type: 'FLOAT', scopes: ['FONT_WEIGHT'], conv: v => Number(v) },
     size: { type: 'FLOAT', scopes: ['FONT_SIZE'], conv: (v, k) => px(v, k) },
     'line-height': { type: 'FLOAT', scopes: ['LINE_HEIGHT'], conv: (v, k) => px(v, k) },
   };
   for (const [key, t] of typo) {
     const [root, group] = t.path;
-    const g = root === 'font' && groups[group];
-    if (!g) continue;
+    if (root !== 'font' || !SYNCED_FONT_GROUPS.includes(group)) continue;
+    const g = groups[group];
     const value = g.conv(resolveValue(t.value, [typo], 'primitive/typography.json'), key);
     entries.push({ name: varName(t.path), type: g.type, value, label: JSON.stringify(value), description: t.description, scopes: g.scopes });
   }
@@ -200,7 +148,7 @@ function loadTextStyles(prims) {
     out.push({
       name: varName(t.path),
       description: t.description,
-      family: prop('fontFamily', x => (Array.isArray(x) ? x[0] : String(x))),
+      family: prop('fontFamily', fontFamilyName),
       weight: prop('fontWeight', Number),
       size: prop('fontSize', x => px(x, key)),
       lineHeight: prop('lineHeight', x => px(x, key)),
@@ -210,53 +158,11 @@ function loadTextStyles(prims) {
   return { entries: out, file };
 }
 
-// ------------------------------------------------------------ figma-cli ---
-
-function figmaEval(code) {
-  let out;
-  try {
-    out = execFileSync(process.execPath, [FIGMA_CLI, 'eval', code], {
-      cwd: FIGMA_CLI_DIR, // never run figma-cli from this repo (connect writes AGENTS.md into cwd)
-      env: { ...process.env, FIGMA_FILE: EXPECTED_FILE },
-      encoding: 'utf8',
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-  } catch (e) {
-    throw new Error(`figma-cli eval failed: ${(e.stderr || e.stdout || e.message).toString().trim()}`);
-  }
-  const text = out.replace(/\x1b\[[0-9;]*m/g, '').trim();
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error(`Unexpected figma-cli output (truncated or not JSON):\n${text.slice(0, 500)}`);
-  }
-}
-
-// Shared Figma-side helpers, prepended to every eval.
-const FIGMA_HELPERS = `
-if (figma.root.name !== ${JSON.stringify(EXPECTED_FILE)}) {
-  throw new Error('Connected to "' + figma.root.name + '", expected ' + ${JSON.stringify(JSON.stringify(EXPECTED_FILE))});
-}
-const __hex = (c) => {
-  const to = (x) => Math.round(x * 255).toString(16).padStart(2, '0').toUpperCase();
-  const a = c.a === undefined || c.a >= 0.999 ? '' : to(c.a);
-  return '#' + to(c.r) + to(c.g) + to(c.b) + a;
-};
-const __varsIn = async (collectionName) => {
-  const cols = await figma.variables.getLocalVariableCollectionsAsync();
-  const col = cols.find(c => c.name === collectionName);
-  if (!col) return new Map();
-  const vars = (await Promise.all(col.variableIds.map(id => figma.variables.getVariableByIdAsync(id)))).filter(Boolean);
-  return new Map(vars.map(v => [v.name, v]));
-};
-`;
-
 // ------------------------------------------------------- variable sync ---
 
-// Generic create-or-update of one single-mode collection.
+// Generic create-or-update of one single-mode collection. Never deletes:
+// variables not in the repo come back in plan.notInRepo for --prune.
 // entry: { name, type, value?, alias?, label, description, scopes? }
-// alias entries point at a variable name in ALIAS_FROM (Primitives).
 function syncCollectionCode(spec, entries, dryRun, aliasFrom) {
   return FIGMA_HELPERS + `
 const DRY = ${dryRun};
@@ -326,25 +232,20 @@ for (const e of ENTRIES) {
   }
 }
 const repoNames = new Set(ENTRIES.map(e => e.name));
-for (const n of byName.keys()) if (!repoNames.has(n)) plan.notInRepo.push(n);
+for (const [n, v] of byName) if (!repoNames.has(n)) plan.notInRepo.push({ id: v.id, name: n, kind: 'variable', collection: NAME });
 return JSON.stringify(plan);
 `;
 }
 
 // ---------------------------------------------------------- text styles ---
 
-// Figma names weights by style name; try the usual spellings per weight.
-const WEIGHT_STYLES = {
-  100: ['Thin'], 200: ['ExtraLight', 'Extra Light'], 300: ['Light'], 400: ['Regular'],
-  500: ['Medium'], 600: ['SemiBold', 'Semi Bold'], 700: ['Bold'], 800: ['ExtraBold', 'Extra Bold'], 900: ['Black'],
-};
-
 function syncTextStylesCode(styles, dryRun) {
   return FIGMA_HELPERS + `
 const DRY = ${dryRun};
 const STYLES = ${JSON.stringify(styles)};
 const WEIGHT_STYLES = ${JSON.stringify(WEIGHT_STYLES)};
-const plan = { fonts: {}, create: [], update: [], unchanged: [], problems: [] };
+const PREFIX = ${JSON.stringify(TEXT_STYLE_PREFIX)};
+const plan = { fonts: {}, create: [], update: [], unchanged: [], problems: [], notInRepo: [] };
 
 const available = new Map();
 for (const f of await figma.listAvailableFontsAsync()) {
@@ -363,7 +264,8 @@ for (const s of STYLES) {
 }
 
 const prims = await __varsIn('Primitives');
-const existing = new Map((await figma.getLocalTextStylesAsync()).map(s => [s.name, s]));
+const localStyles = await figma.getLocalTextStylesAsync();
+const existing = new Map(localStyles.map(s => [s.name, s]));
 const fmtLS = (ls) => ls ? ls.value + (ls.unit === 'PERCENT' ? '%' : 'px') : 'none';
 const fmtLH = (lh) => lh.unit === 'AUTO' ? 'auto' : lh.value + (lh.unit === 'PERCENT' ? '%' : 'px');
 const FIELDS = [['fontFamily', 'family'], ['fontWeight', 'weight'], ['fontSize', 'size'], ['lineHeight', 'lineHeight']];
@@ -415,8 +317,75 @@ for (const s of STYLES) {
     }
   }
 }
+const repoNames = new Set(STYLES.map(s => s.name));
+for (const s of localStyles) {
+  if (s.name.startsWith(PREFIX) && !repoNames.has(s.name)) plan.notInRepo.push({ id: s.id, name: s.name, kind: 'text style' });
+}
 return JSON.stringify(plan);
 `;
+}
+
+// ----------------------------------------------------------------- prune ---
+
+// Which of the candidates are still referenced: by layers, by other
+// variables (aliases) or by text styles (bindings).
+function referencesCode(ids) {
+  return FIGMA_HELPERS + `
+const WANT = new Set(${JSON.stringify(ids)});
+const refs = {};
+const add = (id, what) => { if (WANT.has(id)) (refs[id] = refs[id] || []).push(what); };
+for (const v of await figma.variables.getLocalVariablesAsync()) {
+  if (WANT.has(v.id)) continue;
+  for (const val of Object.values(v.valuesByMode)) if (val && val.type === 'VARIABLE_ALIAS') add(val.id, 'variable ' + v.name);
+}
+for (const s of await figma.getLocalTextStylesAsync()) {
+  if (WANT.has(s.id)) continue;
+  for (const b of Object.values(s.boundVariables || {})) if (b && b.id) add(b.id, 'text style ' + s.name);
+}
+return JSON.stringify(refs);
+`;
+}
+
+function deleteCode(items) {
+  return FIGMA_HELPERS + `
+const ITEMS = ${JSON.stringify(items)};
+const done = [], failed = [];
+for (const it of ITEMS) {
+  try {
+    const x = it.kind === 'variable' ? await figma.variables.getVariableByIdAsync(it.id) : await figma.getStyleByIdAsync(it.id);
+    if (!x) { failed.push({ name: it.name, reason: 'not found' }); continue; }
+    x.remove();
+    done.push(it.name);
+  } catch (e) { failed.push({ name: it.name, reason: e.message }); }
+}
+return JSON.stringify({ done, failed });
+`;
+}
+
+function prune(candidates, dryRun) {
+  const plan = { candidates: [], deleted: [], skipped: [], failed: [] };
+  if (!candidates.length) return plan;
+  const ids = candidates.map(c => c.id);
+  const refs = figmaEval(referencesCode(ids));
+  const inv = figmaEval(`return JSON.stringify(figma.root.children.map(p => ({ id: p.id, name: p.name })));`);
+  const layers = scanUsage(inv, ids);
+  for (const c of candidates) {
+    const used = [
+      ...(refs[c.id] || []),
+      ...layers.filter(l => l.refId === c.id).map(l => `layer ${l.page} › ${l.nodeName} (${l.prop})`),
+    ];
+    plan.candidates.push({ ...c, usedBy: used });
+  }
+  const toDelete = plan.candidates.filter(c => FORCE || !c.usedBy.length);
+  plan.skipped = plan.candidates.filter(c => !FORCE && c.usedBy.length);
+  if (!dryRun && toDelete.length) {
+    const res = figmaEval(deleteCode(toDelete.map(({ id, name, kind }) => ({ id, name, kind }))));
+    plan.deleted = res.done;
+    plan.failed = res.failed;
+  } else {
+    plan.deleted = toDelete.map(c => c.name);
+  }
+  return plan;
 }
 
 // ---------------------------------------------------------------- report ---
@@ -596,7 +565,7 @@ function buildReport(inv, usage, colorTokens, repoVars, repoStyles) {
 
 // ---------------------------------------------------------------- output ---
 
-function printPlan(title, plan, dryRun, { listUnchanged = false } = {}) {
+function printPlan(title, plan, dryRun) {
   const verb = dryRun ? 'would' : 'did';
   console.log(`\n== ${title}${dryRun ? ' (DRY RUN, nothing written)' : ''}`);
   if (plan.collection) {
@@ -610,7 +579,7 @@ function printPlan(title, plan, dryRun, { listUnchanged = false } = {}) {
   }
   console.log(`Update (${plan.update.length}):${plan.update.length ? '' : ' none'}`);
   for (const u of plan.update) console.log(`  ~ ${u.name.padEnd(28)} ${u.changes.join('; ')}`);
-  console.log(`Unchanged: ${plan.unchanged.length}${listUnchanged && plan.unchanged.length ? ' (' + plan.unchanged.join(', ') + ')' : ''}`);
+  console.log(`Unchanged: ${plan.unchanged.length}`);
   if (plan.conflicts?.length) {
     console.log(`Conflicts (${plan.conflicts.length}), left alone:`);
     for (const c of plan.conflicts) console.log(`  ! ${c.name}: ${c.reason}`);
@@ -619,7 +588,24 @@ function printPlan(title, plan, dryRun, { listUnchanged = false } = {}) {
     console.log(`Problems (${plan.problems.length}):`);
     for (const p of plan.problems) console.log(`  ! ${p.name}: ${p.reason}`);
   }
-  if (plan.notInRepo?.length) console.log(`In "${plan.collection}" but not in the repo (never deleted by sync): ${plan.notInRepo.join(', ')}`);
+  if (plan.notInRepo?.length && !PRUNE) {
+    console.log(`Not in the repo (kept; use --prune to delete): ${plan.notInRepo.map(n => n.name).join(', ')}`);
+  }
+}
+
+function printPrune(plan, dryRun) {
+  const verb = dryRun ? 'Would delete' : 'Deleted';
+  console.log(`\n== Prune: items not in the repo${dryRun ? ' (DRY RUN, nothing deleted)' : ''}`);
+  if (!plan.candidates.length) { console.log('Nothing to prune.'); return; }
+  console.log(`${verb} (${plan.deleted.length}):${plan.deleted.length ? '' : ' none'}`);
+  for (const c of plan.candidates.filter(c => plan.deleted.includes(c.name))) {
+    console.log(`  - ${c.kind === 'variable' ? c.collection + ' / ' : ''}${c.name}${c.usedBy.length ? `  (still used: ${c.usedBy.join('; ')})` : ''}`);
+  }
+  if (plan.skipped.length) {
+    console.log(`Skipped, still in use (pass --force to delete anyway):`);
+    for (const c of plan.skipped) console.log(`  ! ${c.kind === 'variable' ? c.collection + ' / ' : ''}${c.name}: ${c.usedBy.join('; ')}`);
+  }
+  for (const f of plan.failed) console.log(`  ! failed ${f.name}: ${f.reason}`);
 }
 
 function printFonts(fonts) {
@@ -656,17 +642,19 @@ function printReport(items) {
   console.log(`\nSummary: ${items.length} orphan item(s), ${used.length} in use, ${unmatched.length} in use without an automatic rebind target.`);
 }
 
+const planDiffers = p => p.create.length || p.update.length || p.conflicts?.length || p.problems?.length ||
+  (p.collectionAction && p.collectionAction !== 'exists') || (p.modeAction && p.modeAction !== 'unchanged') ||
+  (PRUNE && p.notInRepo?.length);
+
 // ------------------------------------------------------------------ main ---
 
-if (!existsSync(FIGMA_CLI)) {
-  console.error(`figma-cli not found at ${FIGMA_CLI}. Set FIGMA_CLI_DIR.`);
-  process.exit(1);
-}
+requireFigmaCli();
 
 const prims = loadPrimitives();
 const semantic = loadSemantic(prims);
 const textStyles = loadTextStyles(prims);
 const result = { file: EXPECTED_FILE, theme: THEME };
+let differs = false;
 
 if (!REPORT_ONLY) {
   // Order matters: Semantic aliases and text-style bindings need Primitives.
@@ -679,6 +667,15 @@ if (!REPORT_ONLY) {
   result.textStyles = figmaEval(syncTextStylesCode(textStyles.entries, DRY_RUN));
   printPlan(`Text styles <- ${textStyles.file}`, result.textStyles, DRY_RUN);
   printFonts(result.textStyles.fonts);
+
+  differs = [result.primitives, result.semantic, result.textStyles].some(planDiffers);
+
+  if (PRUNE) {
+    // Styles and Semantic first, so nothing is left pointing at a pruned primitive.
+    const candidates = [...result.textStyles.notInRepo, ...result.semantic.notInRepo, ...result.primitives.notInRepo];
+    result.prune = prune(candidates, DRY_RUN);
+    printPrune(result.prune, DRY_RUN);
+  }
 }
 
 if (REPORT) {
@@ -702,4 +699,9 @@ if (REPORT) {
 if (JSON_OUT) {
   writeFileSync(JSON_OUT, JSON.stringify(result, null, 2));
   console.log(`\nSaved raw results to ${JSON_OUT}`);
+}
+
+if (CHECK) {
+  console.log(differs ? '\nCHECK FAILED: Figma differs from the repo.' : '\nCHECK OK: Figma matches the repo.');
+  process.exit(differs ? 1 : 0);
 }

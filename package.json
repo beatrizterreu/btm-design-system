@@ -5,7 +5,10 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "figma:sync": "node scripts/figma-sync.mjs",
+    "figma:export": "node scripts/figma-export.mjs",
+    "figma:check": "node scripts/figma-sync.mjs --dry-run --prune --check && node scripts/figma-export.mjs --dry-run --check"
   },
   "license": "MIT",
   "devDependencies": {
