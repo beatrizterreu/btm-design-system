@@ -58,5 +58,4 @@ public class BtmColorsLight {
     public static let colorTextMuted = UIColor(red: 0.278, green: 0.333, blue: 0.412, alpha: 1) /** Secondary text and captions. */
     public static let colorTextOnAction = UIColor(red: 1.000, green: 1.000, blue: 1.000, alpha: 1) /** Text on primary actions. */
     public static let colorWhite = UIColor(red: 1.000, green: 1.000, blue: 1.000, alpha: 1)
-    public static let colorWhite2 = UIColor(red: 1.000, green: 1.000, blue: 1.000, alpha: 1) /** Test token for the GitHub Actions build. Safe to remove. */
 }
