@@ -42,6 +42,8 @@
 }
 
 .btm-button svg {
+  width: var(--button-icon-size);
+  height: var(--button-icon-size);
   flex-shrink: 0;
   transition: transform var(--button-duration) var(--button-easing);
 }

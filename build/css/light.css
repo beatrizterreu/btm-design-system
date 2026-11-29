@@ -79,6 +79,7 @@
   --font-letter-spacing-tight-2: -0.01em;
   --font-letter-spacing-tight-3: -0.015em;
   --font-letter-spacing-tight-4: -0.02em;
+  --button-icon-size: 16px; /** Width and height of the optional icon. */
   --button-icon-shift: 3px; /** How far the icon moves on hover. */
   --button-disabled-opacity: 0.4;
   --button-size-md-padding-y: 12px;
