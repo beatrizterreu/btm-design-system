@@ -247,7 +247,7 @@ const html = `<!DOCTYPE html>
   .specimen-meta { display: flex; flex-direction: column; gap: 2px; }
   @media (max-width: 720px) { .specimen { grid-template-columns: 1fr; } nav { display: none; } }
   .btn-row { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--color-border-subtle); }
-  .btn-matrix { display: grid; grid-template-columns: 32px repeat(5, max-content); gap: 12px 16px; align-items: center; overflow-x: auto; }
+  .btn-matrix { display: grid; grid-template-columns: 32px repeat(5, max-content); gap: 12px 16px; align-items: center; overflow-x: auto; padding: 6px; }
   /* Static state previews, docs only */
   .btm-button.is-hover { background: var(--_bg-hover); border-color: var(--_border-hover); color: var(--_text-hover); }
   .btm-button.is-hover svg { transform: translateX(var(--button-icon-shift)); }
