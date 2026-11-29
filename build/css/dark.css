@@ -1,0 +1,21 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+[data-theme="dark"] {
+  --color-background-page: #020617; /** Main page background. */
+  --color-background-surface: #0f172a; /** Cards and raised areas. */
+  --color-background-subtle: #042f2e; /** Panels and highlighted areas. */
+  --color-text-default: #f8fafc; /** Main text. */
+  --color-text-muted: #94a3b8; /** Secondary text and captions. */
+  --color-text-brand: #5eead4; /** Titles and links. */
+  --color-text-on-action: #042f2e; /** Text on primary actions. */
+  --color-border-default: #14b8a6; /** Functional borders for controls. */
+  --color-border-subtle: #1e293b; /** Dividers and decorative borders. */
+  --color-action-default: #2dd4bf; /** Primary buttons and links. */
+  --color-action-hover: #5eead4; /** Stronger emphasis on hover. */
+  --color-action-pressed: #99f6e4; /** Feedback when pressing an action. */
+  --color-accent-default: #fb923c; /** Highlights and badges. Use sparingly. */
+  --color-accent-subtle: #431407; /** Soft accent background. */
+  --color-accent-text: #fdba74; /** Accent text on page background. */
+}

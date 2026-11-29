@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  Do not edit directly, this file was auto-generated.
+-->
+<resources>
+  <color name="color_white">#ffffffff</color>
+  <color name="color_teal_50">#fff0fdfa</color>
+  <color name="color_teal_100">#ffccfbf1</color>
+  <color name="color_teal_200">#ff99f6e4</color>
+  <color name="color_teal_300">#ff5eead4</color>
+  <color name="color_teal_400">#ff2dd4bf</color>
+  <color name="color_teal_500">#ff14b8a6</color>
+  <color name="color_teal_600">#ff0d9488</color>
+  <color name="color_teal_700">#ff0f766e</color>
+  <color name="color_teal_800">#ff115e59</color>
+  <color name="color_teal_900">#ff134e4a</color>
+  <color name="color_teal_950">#ff042f2e</color>
+  <color name="color_slate_50">#fff8fafc</color>
+  <color name="color_slate_100">#fff1f5f9</color>
+  <color name="color_slate_200">#ffe2e8f0</color>
+  <color name="color_slate_300">#ffcbd5e1</color>
+  <color name="color_slate_400">#ff94a3b8</color>
+  <color name="color_slate_500">#ff64748b</color>
+  <color name="color_slate_600">#ff475569</color>
+  <color name="color_slate_700">#ff334155</color>
+  <color name="color_slate_800">#ff1e293b</color>
+  <color name="color_slate_900">#ff0f172a</color>
+  <color name="color_slate_950">#ff020617</color>
+  <color name="color_orange_50">#fffff7ed</color>
+  <color name="color_orange_100">#ffffedd5</color>
+  <color name="color_orange_200">#fffed7aa</color>
+  <color name="color_orange_300">#fffdba74</color>
+  <color name="color_orange_400">#fffb923c</color>
+  <color name="color_orange_500">#fff97316</color>
+  <color name="color_orange_600">#ffea580c</color>
+  <color name="color_orange_700">#ffc2410c</color>
+  <color name="color_orange_800">#ff9a3412</color>
+  <color name="color_orange_900">#ff7c2d12</color>
+  <color name="color_orange_950">#ff431407</color>
+  <color name="color_background_page">#ffffffff</color>
+  <color name="color_background_surface">#fff8fafc</color>
+  <color name="color_background_subtle">#fff0fdfa</color>
+  <color name="color_text_default">#ff0f172a</color>
+  <color name="color_text_muted">#ff475569</color>
+  <color name="color_text_brand">#ff134e4a</color>
+  <color name="color_text_on_action">#ffffffff</color>
+  <color name="color_border_default">#ff0d9488</color>
+  <color name="color_border_subtle">#ffe2e8f0</color>
+  <color name="color_action_default">#ff0f766e</color>
+  <color name="color_action_hover">#ff115e59</color>
+  <color name="color_action_pressed">#ff134e4a</color>
+  <color name="color_accent_default">#ffc2410c</color>
+  <color name="color_accent_subtle">#fffff7ed</color>
+  <color name="color_accent_text">#ff9a3412</color>
+</resources>

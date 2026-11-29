@@ -1,0 +1,49 @@
+# BTM Design System: build tokens on every change
+# When tokens or the build recipe change on main, this regenerates
+# build/ (CSS, Flutter, iOS, Android) and commits the result.
+
+name: Build tokens
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tokens/**'
+      - 'build.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build tokens
+        run: npm run build
+
+      - name: Commit build if it changed
+        run: |
+          if [ -n "$(git status --porcelain build)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add build
+            git commit -m "chore: rebuild tokens"
+            git push
+          else
+            echo "Build is already up to date."
+          fi
