@@ -4,6 +4,7 @@
 
 :root {
   --color-white: #ffffff;
+  --color-white-2: #ffffff; /** Test token for the GitHub Actions build. Safe to remove. */
   --color-teal-50: #f0fdfa;
   --color-teal-100: #ccfbf1;
   --color-teal-200: #99f6e4;

@@ -61,4 +61,5 @@ class BtmColorsLight {
     static const colorTextMuted = Color(0xFF475569); /** Secondary text and captions. */
     static const colorTextOnAction = Color(0xFFFFFFFF); /** Text on primary actions. */
     static const colorWhite = Color(0xFFFFFFFF);
+    static const colorWhite2 = Color(0xFFFFFFFF); /** Test token for the GitHub Actions build. Safe to remove. */
 }

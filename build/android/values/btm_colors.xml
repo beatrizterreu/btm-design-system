@@ -5,6 +5,7 @@
 -->
 <resources>
   <color name="color_white">#ffffffff</color>
+  <color name="color_white_2">#ffffffff</color>
   <color name="color_teal_50">#fff0fdfa</color>
   <color name="color_teal_100">#ffccfbf1</color>
   <color name="color_teal_200">#ff99f6e4</color>
