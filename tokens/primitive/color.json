@@ -4,10 +4,6 @@
     "white": {
       "$value": "#FFFFFF"
     },
-    "white-2": {
-      "$value": "#FFFFFF",
-      "$description": "Test token for the GitHub Actions build. Safe to remove."
-    },
     "teal": {
       "50": {
         "$value": "#F0FDFA"
