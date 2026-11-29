@@ -20,6 +20,15 @@ export const TEXT_STYLE_PREFIX = 'text-style/';
 // letter-spacing is not a variable: it is applied to text styles in percent.
 export const SYNCED_FONT_GROUPS = ['family', 'weight', 'size', 'line-height'];
 
+// Groups in primitive/dimension.json that live in Figma (FLOAT, px), with the
+// Figma scopes that make them show up in the right pickers. duration and
+// easing stay code-only: Figma has no variable type for them.
+export const SYNCED_DIMENSION_GROUPS = {
+  radius: ['CORNER_RADIUS'],
+  space: ['GAP'],
+  'border-width': ['STROKE_FLOAT'],
+};
+
 // Figma names weights by style name; the usual spellings per weight.
 export const WEIGHT_STYLES = {
   100: ['Thin'], 200: ['ExtraLight', 'Extra Light'], 300: ['Light'], 400: ['Regular'],

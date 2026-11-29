@@ -8,6 +8,7 @@
 //                                             font/weight/*      (FLOAT)
 //                                             font/size/*        (FLOAT, px)
 //                                             font/line-height/* (FLOAT, px)
+//        tokens/primitive/dimension.json   -> radius/*, space/*, border-width/* (FLOAT, px)
 //   2. Semantic collection (one mode: "Light", or "Dark" with --theme dark)
 //        tokens/semantic/color.<theme>.json -> color/* as ALIASES of Primitives
 //      Figma's free plan allows one mode per collection, so --theme dark
@@ -49,7 +50,7 @@
 import { writeFileSync } from 'node:fs';
 import {
   tokenPath as T, PRIMITIVES as PRIMITIVES_NAME, SEMANTIC as SEMANTIC_NAME, TEXT_STYLE_PREFIX,
-  SYNCED_FONT_GROUPS, WEIGHT_STYLES, flatten, aliasRef, resolveValue, normalizeHex, hexToRgba, px,
+  SYNCED_FONT_GROUPS, SYNCED_DIMENSION_GROUPS, WEIGHT_STYLES, flatten, aliasRef, resolveValue, normalizeHex, hexToRgba, px,
   letterSpacing, fontFamilyName, figmaEval, FIGMA_HELPERS, EXPECTED_FILE, requireFigmaCli,
 } from './lib/figma-common.mjs';
 
@@ -109,7 +110,14 @@ function loadPrimitives() {
     const value = g.conv(resolveValue(t.value, [typo], 'primitive/typography.json'), key);
     entries.push({ name: varName(t.path), type: g.type, value, label: JSON.stringify(value), description: t.description, scopes: g.scopes });
   }
-  return { entries, color, typo };
+  const dim = flatten(T('primitive/dimension.json'));
+  for (const [key, t] of dim) {
+    const scopes = SYNCED_DIMENSION_GROUPS[t.path[0]];
+    if (!scopes) continue;
+    const value = px(resolveValue(t.value, [dim], 'primitive/dimension.json'), key);
+    entries.push({ name: varName(t.path), type: 'FLOAT', value, label: JSON.stringify(value), description: t.description, scopes });
+  }
+  return { entries, color, typo, dim };
 }
 
 // Semantic: every token must be an alias of a Primitives color.
@@ -659,7 +667,7 @@ let differs = false;
 if (!REPORT_ONLY) {
   // Order matters: Semantic aliases and text-style bindings need Primitives.
   result.primitives = figmaEval(syncCollectionCode(PRIMITIVES, prims.entries, DRY_RUN, null));
-  printPlan('Primitives <- primitive/color.json + primitive/typography.json', result.primitives, DRY_RUN);
+  printPlan('Primitives <- primitive/color.json + typography.json + dimension.json', result.primitives, DRY_RUN);
 
   result.semantic = figmaEval(syncCollectionCode(SEMANTIC, semantic.entries, DRY_RUN, PRIMITIVES.name));
   printPlan(`Semantic <- ${semantic.file} (theme: ${THEME})`, result.semantic, DRY_RUN);

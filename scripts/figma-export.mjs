@@ -5,6 +5,8 @@
 //   Primitives  color/*                     -> tokens/primitive/color.json
 //               font/{family,weight,size,line-height}/*
 //                                           -> tokens/primitive/typography.json
+//               radius/*, space/*, border-width/*
+//                                           -> tokens/primitive/dimension.json
 //   Semantic    color/* (aliases)           -> tokens/semantic/color.light.json
 //                                              or color.dark.json when the mode is "Dark"
 //   Text styles text-style/*                -> tokens/semantic/typography.json
@@ -28,7 +30,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import {
-  tokenPath as T, PRIMITIVES, SEMANTIC, TEXT_STYLE_PREFIX, SYNCED_FONT_GROUPS,
+  tokenPath as T, PRIMITIVES, SEMANTIC, TEXT_STYLE_PREFIX, SYNCED_FONT_GROUPS, SYNCED_DIMENSION_GROUPS,
   OJ, parseOrdered, stringifyOrdered, toPlain, flattenTree, aliasRef, resolveValue,
   normalizeHex, px, letterSpacing, fontFamilyName, weightFromStyle,
   figmaEval, FIGMA_HELPERS, requireFigmaCli,
@@ -143,16 +145,20 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function exportPrimitives(prim) {
   const colorF = load('primitive/color.json');
   const typoF = load('primitive/typography.json');
-  const seen = { [colorF.rel]: new Set(), [typoF.rel]: new Set() };
+  const dimF = load('primitive/dimension.json');
+  const seen = { [colorF.rel]: new Set(), [typoF.rel]: new Set(), [dimF.rel]: new Set() };
 
   for (const v of prim.vars) {
     const path = v.name.split('/');
-    const file = path[0] === 'color' ? colorF : path[0] === 'font' && SYNCED_FONT_GROUPS.includes(path[1]) ? typoF : null;
+    const file = path[0] === 'color' ? colorF
+      : path[0] === 'font' && SYNCED_FONT_GROUPS.includes(path[1]) ? typoF
+      : SYNCED_DIMENSION_GROUPS[path[0]] ? dimF : null;
     if (!file) { warnings.push(`Primitives/${v.name}: no token file for this name, skipped`); continue; }
     seen[file.rel].add(path.join('.'));
     const flat = flatOf(file.rel);
     const tok = getAt(file.tree, path);
-    const group = path[0] === 'font' ? path[1] : 'color';
+    // 'dimension' groups (and font size / line height) are written as "<n>px".
+    const group = path[0] === 'font' ? path[1] : path[0] === 'color' ? 'color' : 'dimension';
 
     let figValue;
     if (v.alias) figValue = refOf(v.alias);
@@ -185,9 +191,11 @@ function exportPrimitives(prim) {
   }
 
   // Repo tokens that Figma does not have (only in the synced groups).
-  for (const file of [colorF, typoF]) {
+  for (const file of [colorF, typoF, dimF]) {
     for (const [key, t] of flatOf(file.rel)) {
-      const managed = file === colorF ? t.type === 'color' : t.path[0] === 'font' && SYNCED_FONT_GROUPS.includes(t.path[1]);
+      const managed = file === colorF ? t.type === 'color'
+        : file === dimF ? Boolean(SYNCED_DIMENSION_GROUPS[t.path[0]])
+        : t.path[0] === 'font' && SYNCED_FONT_GROUPS.includes(t.path[1]);
       if (!managed || seen[file.rel].has(key)) continue;
       if (PRUNE) removeToken(file, t.path);
       else record(file, '?', t.path, t.value, null);
@@ -325,9 +333,13 @@ for (const rel of Object.keys(files)) {
 for (const w of warnings) console.log(`! ${w}`);
 
 if (!DRY_RUN) {
+  // Only files with real changes are written: the writer uses the
+  // JSON.stringify layout, so an untouched compact file must not be rewritten.
   for (const f of Object.values(files)) {
+    if (!real.some(c => c.file === f.rel)) continue;
     const out = stringifyOrdered(f.tree) + '\n';
-    if (out !== f.text) { writeFileSync(T(f.rel), out); console.log(`\nWrote ${f.rel}`); }
+    writeFileSync(T(f.rel), out);
+    console.log(`\nWrote ${f.rel}${stringifyOrdered(parseOrdered(f.text)) + '\n' !== f.text ? ' (layout normalised to 2-space JSON)' : ''}`);
   }
 }
 
