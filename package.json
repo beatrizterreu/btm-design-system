@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
+    "docs": "npm run build && node scripts/build-docs.mjs",
     "figma:sync": "node scripts/figma-sync.mjs",
     "figma:export": "node scripts/figma-export.mjs",
     "figma:check": "node scripts/figma-sync.mjs --dry-run --prune --check && node scripts/figma-export.mjs --dry-run --check"
