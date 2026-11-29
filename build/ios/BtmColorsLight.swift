@@ -9,6 +9,29 @@
 import UIKit
 
 public class BtmColorsLight {
+    public static let buttonFocusRingColor = UIColor(red: 0.059, green: 0.463, blue: 0.431, alpha: 1)
+    public static let buttonNeutralBg = UIColor(red: 0.059, green: 0.090, blue: 0.165, alpha: 1)
+    public static let buttonNeutralBgHover = UIColor(red: 0.059, green: 0.463, blue: 0.431, alpha: 1)
+    public static let buttonNeutralBgPressed = UIColor(red: 0.075, green: 0.306, blue: 0.290, alpha: 1)
+    public static let buttonNeutralBorder = UIColor(red: 0.059, green: 0.090, blue: 0.165, alpha: 1)
+    public static let buttonNeutralBorderHover = UIColor(red: 0.059, green: 0.463, blue: 0.431, alpha: 1)
+    public static let buttonNeutralBorderPressed = UIColor(red: 0.075, green: 0.306, blue: 0.290, alpha: 1)
+    public static let buttonNeutralText = UIColor(red: 1.000, green: 1.000, blue: 1.000, alpha: 1)
+    public static let buttonNeutralTextHover = UIColor(red: 1.000, green: 1.000, blue: 1.000, alpha: 1)
+    public static let buttonPrimaryBg = UIColor(red: 0.059, green: 0.463, blue: 0.431, alpha: 1)
+    public static let buttonPrimaryBgHover = UIColor(red: 0.067, green: 0.369, blue: 0.349, alpha: 1)
+    public static let buttonPrimaryBgPressed = UIColor(red: 0.075, green: 0.306, blue: 0.290, alpha: 1)
+    public static let buttonPrimaryBorder = UIColor(red: 0.059, green: 0.463, blue: 0.431, alpha: 1)
+    public static let buttonPrimaryBorderHover = UIColor(red: 0.067, green: 0.369, blue: 0.349, alpha: 1)
+    public static let buttonPrimaryBorderPressed = UIColor(red: 0.075, green: 0.306, blue: 0.290, alpha: 1)
+    public static let buttonPrimaryText = UIColor(red: 1.000, green: 1.000, blue: 1.000, alpha: 1)
+    public static let buttonSecondaryBg = UIColor(red: 0.000, green: 0.000, blue: 0.000, alpha: 0)
+    public static let buttonSecondaryBgHover = UIColor(red: 0.000, green: 0.000, blue: 0.000, alpha: 0)
+    public static let buttonSecondaryBgPressed = UIColor(red: 0.941, green: 0.992, blue: 0.980, alpha: 1)
+    public static let buttonSecondaryBorder = UIColor(red: 0.886, green: 0.910, blue: 0.941, alpha: 1)
+    public static let buttonSecondaryBorderHover = UIColor(red: 0.059, green: 0.090, blue: 0.165, alpha: 1)
+    public static let buttonSecondaryBorderPressed = UIColor(red: 0.059, green: 0.090, blue: 0.165, alpha: 1)
+    public static let buttonSecondaryText = UIColor(red: 0.059, green: 0.090, blue: 0.165, alpha: 1)
     public static let colorAccentDefault = UIColor(red: 0.761, green: 0.255, blue: 0.047, alpha: 1) /** Highlights and badges. Use sparingly. */
     public static let colorAccentSubtle = UIColor(red: 1.000, green: 0.969, blue: 0.929, alpha: 1) /** Soft accent background. */
     public static let colorAccentText = UIColor(red: 0.604, green: 0.204, blue: 0.071, alpha: 1) /** Accent text on page background. */

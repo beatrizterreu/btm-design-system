@@ -12,6 +12,29 @@ import 'dart:ui';
 class BtmColorsLight {
     BtmColorsLight._();
 
+    static const buttonFocusRingColor = Color(0xFF0F766E);
+    static const buttonNeutralBg = Color(0xFF0F172A);
+    static const buttonNeutralBgHover = Color(0xFF0F766E);
+    static const buttonNeutralBgPressed = Color(0xFF134E4A);
+    static const buttonNeutralBorder = Color(0xFF0F172A);
+    static const buttonNeutralBorderHover = Color(0xFF0F766E);
+    static const buttonNeutralBorderPressed = Color(0xFF134E4A);
+    static const buttonNeutralText = Color(0xFFFFFFFF);
+    static const buttonNeutralTextHover = Color(0xFFFFFFFF);
+    static const buttonPrimaryBg = Color(0xFF0F766E);
+    static const buttonPrimaryBgHover = Color(0xFF115E59);
+    static const buttonPrimaryBgPressed = Color(0xFF134E4A);
+    static const buttonPrimaryBorder = Color(0xFF0F766E);
+    static const buttonPrimaryBorderHover = Color(0xFF115E59);
+    static const buttonPrimaryBorderPressed = Color(0xFF134E4A);
+    static const buttonPrimaryText = Color(0xFFFFFFFF);
+    static const buttonSecondaryBg = Color(0x00000000);
+    static const buttonSecondaryBgHover = Color(0x00000000);
+    static const buttonSecondaryBgPressed = Color(0xFFF0FDFA);
+    static const buttonSecondaryBorder = Color(0xFFE2E8F0);
+    static const buttonSecondaryBorderHover = Color(0xFF0F172A);
+    static const buttonSecondaryBorderPressed = Color(0xFF0F172A);
+    static const buttonSecondaryText = Color(0xFF0F172A);
     static const colorAccentDefault = Color(0xFFC2410C); /** Highlights and badges. Use sparingly. */
     static const colorAccentSubtle = Color(0xFFFFF7ED); /** Soft accent background. */
     static const colorAccentText = Color(0xFF9A3412); /** Accent text on page background. */

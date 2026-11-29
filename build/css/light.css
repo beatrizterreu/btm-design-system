@@ -37,6 +37,22 @@
   --color-orange-800: #9a3412;
   --color-orange-900: #7c2d12;
   --color-orange-950: #431407;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px; /** Pill shape. */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 32px;
+  --space-xl: 64px;
+  --space-2xl: 96px;
+  --space-3xl: 128px;
+  --border-width-default: 2px;
+  --duration-default: 300ms;
+  --duration-slow: 500ms;
+  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1); /** Default easing for UI transitions. */
   --font-family-heading: 'Space Grotesk', sans-serif; /** Geometric, with personality. Headings only. */
   --font-family-body: Inter, -apple-system, system-ui, 'Segoe UI', sans-serif; /** Text and interface. */
   --font-weight-regular: 400;
@@ -63,6 +79,15 @@
   --font-letter-spacing-tight-2: -0.01em;
   --font-letter-spacing-tight-3: -0.015em;
   --font-letter-spacing-tight-4: -0.02em;
+  --button-icon-shift: 3px; /** How far the icon moves on hover. */
+  --button-disabled-opacity: 0.4;
+  --button-size-md-padding-y: 12px;
+  --button-size-md-padding-x: 28px;
+  --button-size-md-font-size: 15px; /** Height 48px. */
+  --button-size-sm-padding-y: 8px;
+  --button-size-sm-padding-x: 20px;
+  --button-secondary-bg: rgba(0, 0, 0, 0);
+  --button-secondary-bg-hover: rgba(0, 0, 0, 0);
   --color-background-page: var(--color-white); /** Main page background. */
   --color-background-surface: var(--color-slate-50); /** Cards and raised areas. */
   --color-background-subtle: var(--color-teal-50); /** Panels and highlighted areas. */
@@ -78,4 +103,35 @@
   --color-accent-default: var(--color-orange-700); /** Highlights and badges. Use sparingly. */
   --color-accent-subtle: var(--color-orange-50); /** Soft accent background. */
   --color-accent-text: var(--color-orange-800); /** Accent text on page background. */
+  --button-radius: var(--radius-full);
+  --button-border-width: var(--border-width-default);
+  --button-gap: var(--space-sm); /** Space between label and icon. */
+  --button-font-weight: var(--font-weight-semibold);
+  --button-line-height: var(--font-line-height-20);
+  --button-duration: var(--duration-default);
+  --button-easing: var(--easing-standard);
+  --button-focus-ring-width: var(--border-width-default);
+  --button-focus-ring-offset: var(--border-width-default);
+  --button-size-sm-font-size: var(--font-size-14); /** Height 40px. */
+  --button-focus-ring-color: var(--color-action-default);
+  --button-primary-bg: var(--color-action-default);
+  --button-primary-bg-hover: var(--color-action-hover);
+  --button-primary-bg-pressed: var(--color-action-pressed);
+  --button-primary-text: var(--color-text-on-action);
+  --button-primary-border: var(--color-action-default);
+  --button-primary-border-hover: var(--color-action-hover);
+  --button-primary-border-pressed: var(--color-action-pressed);
+  --button-secondary-bg-pressed: var(--color-background-subtle);
+  --button-secondary-text: var(--color-text-default);
+  --button-secondary-border: var(--color-border-subtle);
+  --button-secondary-border-hover: var(--color-text-default);
+  --button-secondary-border-pressed: var(--color-text-default);
+  --button-neutral-bg: var(--color-text-default);
+  --button-neutral-bg-hover: var(--color-action-default);
+  --button-neutral-bg-pressed: var(--color-action-pressed);
+  --button-neutral-text: var(--color-background-page);
+  --button-neutral-text-hover: var(--color-text-on-action);
+  --button-neutral-border: var(--color-text-default);
+  --button-neutral-border-hover: var(--color-action-default);
+  --button-neutral-border-pressed: var(--color-action-pressed);
 }

@@ -53,4 +53,27 @@
   <color name="color_accent_default">#ffc2410c</color>
   <color name="color_accent_subtle">#fffff7ed</color>
   <color name="color_accent_text">#ff9a3412</color>
+  <color name="button_focus_ring_color">#ff0f766e</color>
+  <color name="button_primary_bg">#ff0f766e</color>
+  <color name="button_primary_bg_hover">#ff115e59</color>
+  <color name="button_primary_bg_pressed">#ff134e4a</color>
+  <color name="button_primary_text">#ffffffff</color>
+  <color name="button_primary_border">#ff0f766e</color>
+  <color name="button_primary_border_hover">#ff115e59</color>
+  <color name="button_primary_border_pressed">#ff134e4a</color>
+  <color name="button_secondary_bg">#00000000</color>
+  <color name="button_secondary_bg_hover">#00000000</color>
+  <color name="button_secondary_bg_pressed">#fff0fdfa</color>
+  <color name="button_secondary_text">#ff0f172a</color>
+  <color name="button_secondary_border">#ffe2e8f0</color>
+  <color name="button_secondary_border_hover">#ff0f172a</color>
+  <color name="button_secondary_border_pressed">#ff0f172a</color>
+  <color name="button_neutral_bg">#ff0f172a</color>
+  <color name="button_neutral_bg_hover">#ff0f766e</color>
+  <color name="button_neutral_bg_pressed">#ff134e4a</color>
+  <color name="button_neutral_text">#ffffffff</color>
+  <color name="button_neutral_text_hover">#ffffffff</color>
+  <color name="button_neutral_border">#ff0f172a</color>
+  <color name="button_neutral_border_hover">#ff0f766e</color>
+  <color name="button_neutral_border_pressed">#ff134e4a</color>
 </resources>
