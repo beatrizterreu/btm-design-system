@@ -162,14 +162,19 @@ function buttonSection() {
     ['secondary', 'Alternative action next to a primary one.'],
     ['neutral', 'Strong action that is not the brand color, e.g. in navigation.'],
   ];
+  const STATES = [
+    ['default', ''], ['hover', ' is-hover'], ['pressed', ' is-pressed'], ['focus', ' is-focus'], ['disabled', ''],
+  ];
+  const SIZES = [['md', ''], ['sm', ' btm-button--sm']];
   const row = (v) => `
     <div class="btn-row">
       <div class="specimen-meta"><strong>${v[0]}</strong><div class="muted text-caption">${esc(v[1])}</div><code class="text-caption">.btm-button--${v[0]}</code></div>
-      <div class="btn-demo">
-        <button class="btm-button btm-button--${v[0]}">Label</button>
-        <button class="btm-button btm-button--${v[0]}">View case ${arrow}</button>
-        <button class="btm-button btm-button--${v[0]} btm-button--sm">Small ${arrow}</button>
-        <button class="btm-button btm-button--${v[0]}" disabled>Disabled</button>
+      <div class="btn-matrix">
+        <div></div>${STATES.map(([st]) => `<div class="text-caption muted">${st}</div>`).join('')}
+        ${SIZES.map(([size, cls]) => `
+          <div class="text-caption muted">${size}</div>
+          ${STATES.map(([st, stCls]) => `<div><button class="btm-button btm-button--${v[0]}${cls}${stCls}"${st === 'disabled' ? ' disabled' : ''} tabindex="-1">Label ${arrow}</button></div>`).join('')}
+        `).join('')}
       </div>
     </div>`;
   const tokenRows = [...button.values()].map((t) => {
@@ -177,7 +182,7 @@ function buttonSection() {
     return `<tr><td><code>${esc(cssVar(t.path))}</code>${t.description ? `<div class="muted text-caption">${esc(t.description)}</div>` : ''}</td><td>${v}</td></tr>`;
   }).join('');
   return `
-    <p class="lead">Based on the portfolio button, with better contrast, focus, pressed and disabled states. It only uses tokens, so it follows the theme automatically. Hover, press and tab through them to see the states.</p>
+    <p class="lead">Based on the portfolio button, with better contrast, focus, pressed and disabled states. It only uses tokens, so it follows the theme automatically. Every state is shown below. Buttons in the matrix are static previews of each state.</p>
     ${variants.map(row).join('')}
     <h3 class="text-h3" style="margin-top:48px">Usage</h3>
     <pre><code>&lt;link rel="stylesheet" href="css/light.css"&gt;
@@ -192,6 +197,7 @@ function buttonSection() {
 
 // ---------- page ----------
 const built = new Date().toISOString().slice(0, 10);
+const v = Date.now(); // cache busting: browsers fetch fresh CSS after every deploy
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -201,10 +207,10 @@ const html = `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/light.css">
-<link rel="stylesheet" href="css/dark.css">
-<link rel="stylesheet" href="css/text-styles.css">
-<link rel="stylesheet" href="css/components/button.css">
+<link rel="stylesheet" href="css/light.css?v=${v}">
+<link rel="stylesheet" href="css/dark.css?v=${v}">
+<link rel="stylesheet" href="css/text-styles.css?v=${v}">
+<link rel="stylesheet" href="css/components/button.css?v=${v}">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--color-background-page); color: var(--color-text-default); font-family: var(--font-family-body); font-size: 16px; line-height: 24px; }
@@ -240,8 +246,13 @@ const html = `<!DOCTYPE html>
   .specimen { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--color-border-subtle); }
   .specimen-meta { display: flex; flex-direction: column; gap: 2px; }
   @media (max-width: 720px) { .specimen { grid-template-columns: 1fr; } nav { display: none; } }
-  .btn-row { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--color-border-subtle); }
-  .btn-demo { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .btn-row { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--color-border-subtle); }
+  .btn-matrix { display: grid; grid-template-columns: 32px repeat(5, max-content); gap: 12px 16px; align-items: center; overflow-x: auto; }
+  /* Static state previews, docs only */
+  .btm-button.is-hover { background: var(--_bg-hover); border-color: var(--_border-hover); color: var(--_text-hover); }
+  .btm-button.is-hover svg { transform: translateX(var(--button-icon-shift)); }
+  .btm-button.is-pressed { background: var(--_bg-pressed); border-color: var(--_border-pressed); color: var(--_text-hover); }
+  .btm-button.is-focus { outline: var(--button-focus-ring-width) solid var(--button-focus-ring-color); outline-offset: var(--button-focus-ring-offset); }
   pre { background: var(--color-background-surface); border: 1px solid var(--color-border-subtle); border-radius: 12px; padding: 16px; overflow-x: auto; }
   @media (max-width: 720px) { .btn-row { grid-template-columns: 1fr; } }
   footer { margin-top: 64px; color: var(--color-text-muted); font-size: 14px; }
