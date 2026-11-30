@@ -311,7 +311,7 @@ const STYLE = `
   .btm-link.is-hover { color: var(--_color-hover); }
   .btm-link--inline.is-hover { text-decoration-thickness: var(--link-inline-underline-thickness-hover); }
   .btm-link--nav.is-hover::after { width: 100%; }
-  .btm-link--arrow.is-hover { gap: var(--link-arrow-gap-hover); }
+  .btm-link--arrow.is-hover svg { transform: translateX(calc(var(--link-arrow-gap-hover) - var(--link-arrow-gap))); }
   .btm-link.is-focus { outline: var(--link-focus-ring-width) solid var(--link-focus-ring-color); outline-offset: var(--link-focus-ring-offset); }
   .link-context { margin-top: 16px; gap: 24px; }
   .ctx-nav { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--color-border-subtle); }

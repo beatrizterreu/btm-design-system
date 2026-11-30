@@ -18,3 +18,4 @@ A short log of the decisions behind BTM, so the reasoning stays next to the work
 | 12 | Docs split into Foundations, Components, Patterns and Pages, one page each, with a sidebar | The system will grow: each part needs its own place. Pages are listed in PAGES in scripts/build-docs.mjs |
 | 13 | CLAUDE.md (hand-written rules) and DESIGN.md (generated from tokens) at the repo root | AI agents follow BTM without re-discovering it every time. DESIGN.md is generated so it never goes out of date |
 | 14 | Link: inline, nav, arrow and subtle variants, with focus states | Based on the portfolio links. Inline is new and always underlined: links that only differ by color fail accessibility inside text. Hover colors move from teal 600 to action.default for contrast |
+| 15 | Hover effects never change layout: icons move with transform, not with a wider gap | A wider gap pushed neighbouring content on hover. Line heights are explicit tokens so Figma and code match |
