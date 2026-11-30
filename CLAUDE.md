@@ -47,6 +47,7 @@ For what the system is and how to use it, read **DESIGN.md** first.
 - The file uses dynamic page loading: call `page.loadAsync()` before reading a page and use the async APIs (`setTextStyleIdAsync`, `setCurrentPageAsync`, `getNodeByIdAsync`).
 - Pin the target file with `FIGMA_FILE=BTM` and check `figma.root.name` before writing.
 - Leftovers from your own failed runs still count: ask before deleting them.
+- Screenshot comparisons miss small offsets. When checking Figma against the docs, measure positions numerically (baseline, underline, bars, rings) instead of eyeballing, and report the numbers. In summaries, say what was verified by measuring and what only by looking.
 
 ## Git
 

@@ -109,6 +109,17 @@ export function letterSpacing(v, where) {
   return { unit: 'PIXELS', value: n };
 }
 
+// Inter's vertical metrics (hhea ascender / descender, as a share of the font
+// size). Browsers and Figma both centre the font's content area in the line
+// box, so the baseline sits at  halfLeading + ascender * size.
+// Used to place Figma line layers where CSS draws underlines (decision 17).
+export const INTER_METRICS = { ascender: 0.96875, descender: 0.2421875 };
+export function baselineFromTop(size, lineHeight, m = INTER_METRICS) {
+  const content = (m.ascender + m.descender) * size;
+  return (lineHeight - content) / 2 + m.ascender * size;
+}
+export const descentPx = (size, m = INTER_METRICS) => m.descender * size;
+
 export const fontFamilyName = v => (Array.isArray(v) ? v[0] : String(v).split(',')[0].trim().replace(/^["']|["']$/g, ''));
 
 // ------------------------------------------------- order-preserving JSON ---

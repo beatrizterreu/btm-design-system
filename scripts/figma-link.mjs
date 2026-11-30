@@ -22,7 +22,7 @@
 
 import {
   tokenPath as T, PRIMITIVES, SEMANTIC, flatten, aliasRef, resolveValue, px,
-  figmaEval, FIGMA_HELPERS, requireFigmaCli,
+  figmaEval, FIGMA_HELPERS, requireFigmaCli, baselineFromTop, descentPx,
 } from './lib/figma-common.mjs';
 
 const DRY_RUN = process.argv.includes('--dry-run');
@@ -75,21 +75,42 @@ const variants = {
   },
   nav: {
     color: token('nav.color'), hover: token('nav.color-hover'),
-    font: { size: dim(token('nav.font-size')), weight: token('nav.font-weight') },
+    font: { size: dim(token('nav.font-size')), weight: token('nav.font-weight'), lineHeight: dim(token('nav.line-height')) },
     bar: { color: token('nav.underline-color'), height: dim(token('nav.underline-height')), offset: dim(token('nav.underline-offset')) },
   },
   arrow: {
     color: token('arrow.color'), hover: token('arrow.color-hover'),
-    font: { size: dim(token('arrow.font-size')), weight: token('arrow.font-weight') },
+    font: { size: dim(token('arrow.font-size')), weight: token('arrow.font-weight'), lineHeight: dim(token('arrow.line-height')) },
+    // gap never changes: on hover the icon moves by (gap-hover - gap) with a
+    // transform, so the link keeps its width (link.css)
     gap: dim(token('arrow.gap')), gapHover: dim(token('arrow.gap-hover')),
   },
   subtle: {
     color: token('subtle.color'), hover: token('subtle.color-hover'),
-    font: { size: dim(token('subtle.font-size')), weight: { var: 'font/weight/regular' } },
+    font: { size: dim(token('subtle.font-size')), weight: { var: 'font/weight/regular' }, lineHeight: dim(token('subtle.line-height')) },
   },
 };
+// Line positions (decision 17). CSS draws them relative to the baseline:
+//   inline: text-underline-offset is measured from the baseline
+//           -> line top = baseline + offset
+//   nav:    the bar hangs below the content area (bottom of the descent)
+//           -> bar top = baseline + descent + offset - height
+// Figma places the line inside the label's line box, so the numbers below are
+// calculated from Inter's metrics (scripts/lib/figma-common.mjs).
+const semTypo = flatten(T('semantic/typography.json'));
+const typoMaps = [maps[2]];
+const bodyTok = semTypo.get('text-style.body').value;
+const body = { size: px(resolveValue(bodyTok.fontSize, typoMaps, 'body'), 'body'), lineHeight: px(resolveValue(bodyTok.lineHeight, typoMaps, 'body'), 'body') };
+{
+  const u = variants.inline.underline;
+  const lineTop = baselineFromTop(body.size, body.lineHeight) + u.offset.value;
+  u.lineTop = Math.round(lineTop * 100) / 100;                       // from the label top
+  const nav = variants.nav, b = nav.bar;
+  const size = nav.font.size.value, lh = nav.font.lineHeight.value;
+  b.y = Math.round((baselineFromTop(size, lh) + descentPx(size) + b.offset.value - b.height.value) * 100) / 100;
+}
 inherited.add('inline: whole font from the paragraph -> text-style/body');
-inherited.add('nav, arrow, subtle: family -> font/family/body, line height -> auto');
+inherited.add('nav, arrow, subtle: family -> font/family/body');
 inherited.add('subtle: weight -> font/weight/regular (body text)');
 
 const spec = {
@@ -106,7 +127,7 @@ const neededVars = new Set([spec.fontFamily, ...Object.values(spec.grid), spec.t
 const addVar = b => b && b.var && neededVars.add(b.var);
 Object.values(focus).forEach(addVar); addVar(iconSize);
 for (const v of Object.values(variants)) {
-  [v.color, v.hover, v.gap, v.gapHover, v.font?.size, v.font?.weight].forEach(addVar);
+  [v.color, v.hover, v.gap, v.gapHover, v.font?.size, v.font?.weight, v.font?.lineHeight].forEach(addVar);
   if (v.underline) Object.values(v.underline).forEach(addVar);
   if (v.bar) Object.values(v.bar).forEach(addVar);
 }
@@ -183,54 +204,73 @@ try {
     c.counterAxisAlignItems = 'CENTER';
     c.fills = [];
     c.clipsContent = false;
-    if (v.gap) bindNum(c, 'itemSpacing', hover ? v.gapHover : v.gap);
+    if (v.gap) bindNum(c, 'itemSpacing', v.gap);
 
+    // Only the characters and color here: all text settings are applied after
+    // the label property is linked (linking can reset them), see below.
     const t = track(figma.createText());
     t.name = 'label';
-    if (v.textStyle) {
-      t.fontName = styleByName.get(v.textStyle).fontName;
-      await t.setTextStyleIdAsync(styleByName.get(v.textStyle).id);
-    } else {
-      t.fontName = { family: 'Inter', style: weightStyle[num(v.font.weight)] };
-      bindNum(t, 'fontSize', v.font.size);
-      t.setBoundVariable('fontFamily', V(S.fontFamily));
-      t.setBoundVariable('fontWeight', V(v.font.weight.var));
-      t.lineHeight = { unit: 'AUTO' };
-    }
+    t.fontName = { family: 'Inter', style: 'Regular' };
     t.characters = S.label;
     t.fills = [paint(colorVar)];
-    if (v.underline) {
-      // Figma cannot bind decoration thickness/offset: values copied from the tokens
-      t.textDecoration = 'UNDERLINE';
-      t.textDecorationThickness = { unit: 'PIXELS', value: num(hover ? v.underline.thicknessHover : v.underline.thickness) };
-      t.textDecorationOffset = { unit: 'PIXELS', value: num(v.underline.offset) };
-    }
     c.appendChild(t);
 
-    let icon = null;
     if (vName === 'arrow') {
-      icon = track(figma.createNodeFromSvg(S.svg));
-      icon.name = 'icon';
+      // A fixed icon-size slot holds the arrow in the auto layout. On hover only
+      // the arrow moves inside the slot (CSS transform), so the width stays.
+      const slot = track(figma.createFrame());
+      slot.name = 'icon';
+      slot.fills = [];
+      slot.clipsContent = false;
+      slot.resize(num(S.iconSize), num(S.iconSize));
+      const icon = track(figma.createNodeFromSvg(S.svg));
+      icon.name = 'arrow';
       icon.fills = [];
       icon.resize(num(S.iconSize), num(S.iconSize));
-      for (const vec of icon.findAll(n => n.type === 'VECTOR')) { vec.name = 'arrow'; vec.strokes = [paint(colorVar)]; }
-      c.appendChild(icon);
+      for (const vec of icon.findAll(n => n.type === 'VECTOR')) { vec.name = 'path'; vec.strokes = [paint(colorVar)]; }
+      slot.appendChild(icon);
+      icon.x = hover ? num(v.gapHover) - num(v.gap) : 0;
+      icon.y = 0;
+      c.appendChild(slot);
     }
+    comps.push({ c, t, vName, state });
+  }
 
+  // Absolute layers (nav bar, focus ring) are placed only once the text has
+  // its final size: see placeAbsolute() after the text settings below.
+  const placeAbsolute = (p) => {
+    const { c, vName, state } = p;
+    const v = S.variants[vName];
+    // inline: the underline as a pinned line layer (decisions 16 and 17).
+    // Figma will not let an auto layout item overlap the label's line box, so
+    // the line ignores auto layout, is pinned left and right (follows the
+    // label length) and sits at baseline + offset, like CSS.
+    if (v.underline) {
+      const th = state === 'hover' ? v.underline.thicknessHover : v.underline.thickness;
+      const line = track(figma.createFrame());
+      line.name = 'underline';
+      line.fills = [paint((state === 'hover' ? v.hover : v.color).var)];
+      c.appendChild(line);
+      line.layoutPositioning = 'ABSOLUTE';
+      line.resize(c.width, num(th));
+      if (th.var) bindNum(line, 'height', th);
+      line.x = 0;
+      line.y = v.underline.lineTop;
+      line.constraints = { horizontal: 'STRETCH', vertical: 'MIN' };
+    }
     // nav hover: the bar under the text (CSS ::after, full width on hover)
-    if (v.bar && hover) {
+    if (v.bar && state === 'hover') {
       const bar = track(figma.createFrame());
-      bar.name = 'underline';
+      bar.name = 'hover-bar';
       bar.fills = [paint(v.bar.color.var)];
       c.appendChild(bar);
       bar.layoutPositioning = 'ABSOLUTE';
       bar.resize(c.width, num(v.bar.height));
       bindNum(bar, 'height', v.bar.height);
       bar.x = 0;
-      bar.y = c.height + num(v.bar.offset) - num(v.bar.height);
-      bar.constraints = { horizontal: 'STRETCH', vertical: 'MAX' };
+      bar.y = v.bar.y;   // calculated: baseline + descent + offset - height, like CSS
+      bar.constraints = { horizontal: 'STRETCH', vertical: 'MIN' };
     }
-
     // focus: CSS outline with offset, as a ring layer outside the box
     if (state === 'focus') {
       const ring = track(figma.createFrame());
@@ -247,8 +287,7 @@ try {
       strokeW(ring, S.focus.width);
       radius(ring, S.focus.radius);
     }
-    comps.push({ c, t, vName, state });
-  }
+  };
 
   // ---- frame + matrix (same structure as the Button frame)
   const frame = track(figma.createFrame());
@@ -274,6 +313,83 @@ try {
   set.clipsContent = false;
   const labelProp = set.addComponentProperty('label', 'TEXT', S.label);
   for (const p of comps) p.t.componentPropertyReferences = { characters: labelProp };
+  // Text settings for ALL 12 labels, AFTER linking the label property
+  // (linking can reset them). No label has a text underline: the inline
+  // underline is the line layer built above.
+  const expected = (p) => {
+    const v = S.variants[p.vName];
+    const u = v.underline;
+    const line = u ? num(p.state === 'hover' ? u.thicknessHover : u.thickness) : null;
+    if (v.textStyle) {
+      const st = styleByName.get(v.textStyle);
+      return { style: v.textStyle, font: st.fontName.family + ' ' + st.fontName.style, size: st.fontSize,
+        lineHeight: st.lineHeight.unit === 'PIXELS' ? st.lineHeight.value : st.lineHeight.unit,
+        underline: false, line, binds: [] };
+    }
+    return { style: null, font: 'Inter ' + weightStyle[num(v.font.weight)], size: num(v.font.size), lineHeight: num(v.font.lineHeight),
+      underline: false, line, binds: ['fontFamily', 'fontWeight', 'lineHeight', ...(v.font.size.var ? ['fontSize'] : [])] };
+  };
+  for (const p of comps) {
+    const v = S.variants[p.vName];
+    const t = p.t;
+    if (v.textStyle) {
+      const st = styleByName.get(v.textStyle);
+      t.fontName = st.fontName;
+      await t.setTextStyleIdAsync(st.id);
+    } else {
+      await t.setTextStyleIdAsync('');
+      t.fontName = { family: 'Inter', style: weightStyle[num(v.font.weight)] };
+      bindNum(t, 'fontSize', v.font.size);
+      t.setBoundVariable('fontFamily', V(S.fontFamily));
+      t.setBoundVariable('fontWeight', V(v.font.weight.var));
+      t.lineHeight = { unit: 'PIXELS', value: num(v.font.lineHeight) };
+      t.setBoundVariable('lineHeight', V(v.font.lineHeight.var));
+    }
+    t.textDecoration = 'NONE';
+  }
+  for (const p of comps) placeAbsolute(p);
+
+  // Verify every label against the spec once all of them are set. Any
+  // mismatch aborts the whole build (cleanup below), nothing is patched.
+  const idToStyle = new Map([...styleByName.values()].map(s => [s.id, s.name]));
+  const mismatches = [];
+  const labels = [];
+  for (const p of comps) {
+    const t = p.t, e = expected(p);
+    const a = {
+      style: t.textStyleId ? idToStyle.get(t.textStyleId) || 'unknown' : null,
+      font: t.fontName.family + ' ' + t.fontName.style, size: t.fontSize,
+      lineHeight: t.lineHeight.unit === 'PIXELS' ? t.lineHeight.value : t.lineHeight.unit,
+      underline: t.textDecoration !== 'NONE',
+    };
+    const lines = p.c.findAll(n => n.name === 'underline');
+    const line = lines[0];
+    a.line = line ? line.height : null;
+    for (const k of ['style', 'font', 'size', 'lineHeight', 'underline', 'line']) {
+      if (a[k] !== e[k]) mismatches.push(p.c.name + ' ' + k + ': ' + JSON.stringify(a[k]) + ' (spec ' + JSON.stringify(e[k]) + ')');
+    }
+    for (const b of e.binds) if (!(t.boundVariables && t.boundVariables[b])) mismatches.push(p.c.name + ' ' + b + ' not bound');
+    if (lines.length > 1) mismatches.push(p.c.name + ': ' + lines.length + ' underline layers');
+    // positions, measured from the label top (tolerance 0.5px)
+    const top = (n) => n.absoluteBoundingBox.y - t.absoluteBoundingBox.y;
+    if (line && Math.abs(top(line) - S.variants[p.vName].underline.lineTop) > 0.5) mismatches.push(p.c.name + ': line top ' + top(line).toFixed(2) + ' (spec ' + S.variants[p.vName].underline.lineTop + ')'
+      + ' [label h ' + t.height + ', line y ' + line.y + ' h ' + line.height + ']');
+    const bar = p.c.findOne(n => n.name === 'hover-bar');
+    if (bar && Math.abs(top(bar) - S.variants[p.vName].bar.y) > 0.5) mismatches.push(p.c.name + ': bar top ' + top(bar).toFixed(2) + ' (spec ' + S.variants[p.vName].bar.y + ')');
+    if (line) {
+      if (line.parent !== t.parent) mismatches.push(p.c.name + ': line is not next to the label');
+      if (line.layoutPositioning !== 'ABSOLUTE') mismatches.push(p.c.name + ': line is not ignoring auto layout');
+      if (line.constraints.horizontal !== 'STRETCH') mismatches.push(p.c.name + ': line is not pinned left and right');
+      if (Math.abs(line.x - t.x) > 0.5) mismatches.push(p.c.name + ': line x ' + line.x + ' != label x ' + t.x);
+      if (Math.abs(line.width - t.width) > 0.5) mismatches.push(p.c.name + ': line width ' + line.width + ' != label ' + t.width);
+      const lc = line.fills[0] && line.fills[0].boundVariables && line.fills[0].boundVariables.color;
+      const tc = t.fills[0] && t.fills[0].boundVariables && t.fills[0].boundVariables.color;
+      if (!lc || !tc || lc.id !== tc.id) mismatches.push(p.c.name + ': line color is not the label color');
+    }
+    labels.push([p.c.name, a.style || '-', a.font, a.size, a.lineHeight, a.underline ? 'TEXT UNDERLINE' : 'no text underline',
+      line ? 'line ' + a.line + 'px at ' + top(line).toFixed(2) : bar ? 'bar at ' + top(bar).toFixed(2) : 'no line']);
+  }
+  if (mismatches.length) throw new Error('label check failed:\\n  ' + mismatches.join('\\n  '));
 
   const colGap = num({ var: S.grid.colGap }), rowGap = num({ var: S.grid.rowGap });
   const w = Math.max(...comps.map(p => p.c.width));
@@ -312,6 +428,7 @@ try {
     properties: Object.keys(set.componentPropertyDefinitions),
     frame: { x: frame.x, y: frame.y, w: frame.width, h: frame.height },
     section: { w: section.width, h: section.height },
+    labels,
     problems,
   });
 } catch (e) {
@@ -337,19 +454,21 @@ console.log(`Text styles: ${[...neededStyles].join(', ')}${check.missingStyles.l
 console.log('\nPer variant (default -> hover color):');
 for (const v of VARIANTS) {
   const x = variants[v];
-  const text = x.textStyle ? x.textStyle : `font/family/body, ${n(x.font.weight)}, size ${n(x.font.size)}, line height auto`;
+  const text = x.textStyle ? x.textStyle : `font/family/body, ${n(x.font.weight)}, size ${n(x.font.size)}, line height ${n(x.font.lineHeight)}`;
   let extra = '';
   if (x.underline) extra = `, underline ${n(x.underline.thickness)} -> ${n(x.underline.thicknessHover)}, offset ${n(x.underline.offset)}`;
   if (x.bar) extra = `, hover bar ${n(x.bar.color)} height ${n(x.bar.height)} offset ${n(x.bar.offset)}`;
-  if (x.gap) extra = `, gap ${n(x.gap)} -> ${n(x.gapHover)}, arrow ${n(iconSize)} stroke = label color`;
+  if (x.gap) extra = `, gap ${n(x.gap)}, hover moves the arrow by ${n(x.gapHover)} - ${n(x.gap)} = ${x.gapHover.value && x.gap.value ? px(x.gapHover.value) - px(x.gap.value) : '?'}px (same width), arrow ${n(iconSize)} stroke = label color`;
   console.log(`  ${v.padEnd(7)} ${x.color.var} -> ${x.hover.var} | ${text}${extra}`);
 }
 console.log(`  focus = default + ring ${n(focus.color)}, width ${n(focus.width)}, offset ${n(focus.offset)}, radius ${n(focus.radius)}`);
 console.log(`\nRaw values (raw in the tokens): ${[...raws].join(', ')}`);
 console.log(`Inherited in CSS, taken from BTM defaults: ${[...inherited].join('; ')}`);
-console.log(`Copied, not bound (Figma cannot bind them): underline thickness hover 2 (border-width/default), underline offset 4 (space/xs), nav bar offset, focus ring position`);
+console.log(`Inline underline: a pinned line layer (ignores auto layout, pinned left and right), height 1px raw / border-width/default on hover (decision 16)`);
+console.log(`Calculated from Inter metrics (decision 17): inline line top ${variants.inline.underline.lineTop}px from the label top (baseline + space/xs), nav bar top ${variants.nav.bar.y}px (baseline + descent + space/xs - border-width/default)`);
+console.log(`Copied, not bound (Figma cannot bind them): arrow hover shift, focus ring position`);
 console.log(`Grid: padding/gap ${spec.grid.padding}, radius ${spec.grid.radius}, fill ${spec.frameFill}; columns ${spec.grid.colGap}, rows ${spec.grid.rowGap} (positions computed, Figma cannot bind x/y)`);
-console.log(`Not shown (animation): nav bar growing, arrow gap transition, color transitions`);
+console.log(`Not shown (animation): nav bar growing, arrow movement, color transitions`);
 
 const blocked = !check.page || !check.section || check.frameExists || check.missingVars.length || check.missingStyles.length;
 if (DRY_RUN) process.exit(blocked ? 1 : 0);
@@ -362,4 +481,6 @@ if (res.error) {
 }
 console.log(`\nCreated frame ${res.frameId}, set ${res.setId}: ${res.variants} variants, properties ${res.properties.join(', ')}`);
 console.log(`Frame at ${res.frame.x},${res.frame.y} (${Math.round(res.frame.w)}x${Math.round(res.frame.h)}), section now ${res.section.w}x${res.section.h}`);
+console.log('\nLabels (all match the spec):');
+for (const l of res.labels) console.log('  ' + l.join(' | '));
 if (res.problems.length) { console.log('Problems:'); for (const p of res.problems) console.log('  ! ' + p); }
