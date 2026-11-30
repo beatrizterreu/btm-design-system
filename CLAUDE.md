@@ -41,6 +41,13 @@ For what the system is and how to use it, read **DESIGN.md** first.
 - **Never create, change or delete anything in Figma without asking first.** Always show a dry run and wait for an OK.
 - Never delete anything in Figma without an explicit OK, even if it is not in the repo.
 
+### Figma technical notes
+
+- Make every write eval all-or-nothing and never let it throw: catch errors, remove what it created and return the error. In Safe mode the figma-cli daemon retries a failed eval up to 3 times, so a write that throws halfway leaves duplicates.
+- The file uses dynamic page loading: call `page.loadAsync()` before reading a page and use the async APIs (`setTextStyleIdAsync`, `setCurrentPageAsync`, `getNodeByIdAsync`).
+- Pin the target file with `FIGMA_FILE=BTM` and check `figma.root.name` before writing.
+- Leftovers from your own failed runs still count: ask before deleting them.
+
 ## Git
 
 - Commit only when asked. **Never push**: the owner pushes.
