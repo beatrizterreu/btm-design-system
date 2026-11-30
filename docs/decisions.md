@@ -16,3 +16,4 @@ A short log of the decisions behind BTM, so the reasoning stays next to the work
 | 10 | Button: primary, secondary and neutral variants; md and sm sizes; focus, pressed and disabled states | Based on the portfolio button. Primary moves from teal 600 (3.74:1) to teal 700 (5.47:1) to pass WCAG AA. Light and outline-light variants are replaced by the dark theme |
 | 11 | Component tokens may hold raw values when no primitive fits (button padding 12/28 and 8/20, font size 15px) | Keeps the portfolio look exactly. Review when the spacing scale grows |
 | 12 | Docs split into Foundations, Components, Patterns and Pages, one page each, with a sidebar | The system will grow: each part needs its own place. Pages are listed in PAGES in scripts/build-docs.mjs |
+| 13 | CLAUDE.md (hand-written rules) and DESIGN.md (generated from tokens) at the repo root | AI agents follow BTM without re-discovering it every time. DESIGN.md is generated so it never goes out of date |

@@ -39,10 +39,10 @@ jobs:
 
       - name: Commit build if it changed
         run: |
-          if [ -n "$(git status --porcelain build)" ]; then
+          if [ -n "$(git status --porcelain build DESIGN.md)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add build
+            git add build DESIGN.md
             git commit -m "chore: rebuild tokens"
             git push
           else

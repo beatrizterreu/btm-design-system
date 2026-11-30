@@ -5,7 +5,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node build.mjs && node scripts/build-design-md.mjs",
     "docs": "npm run build && node scripts/build-docs.mjs",
     "figma:sync": "node scripts/figma-sync.mjs",
     "figma:export": "node scripts/figma-export.mjs",

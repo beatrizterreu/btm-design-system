@@ -162,11 +162,9 @@ function dimensionPage() {
 
 function buttonPage() {
   const arrow = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const VARIANTS = [
-    ['primary', 'Main action. One per view, ideally.'],
-    ['secondary', 'Alternative action next to a primary one.'],
-    ['neutral', 'Strong action that is not the brand color, e.g. in navigation.'],
-  ];
+  // Variant names and usage come from the $description of each group in button.json
+  const buttonTree = read('component/button.json').button;
+  const VARIANTS = ['primary', 'secondary', 'neutral'].map((k) => [k, buttonTree[k].$description || '']);
   const STATES = [['default', ''], ['hover', ' is-hover'], ['pressed', ' is-pressed'], ['focus', ' is-focus'], ['disabled', '']];
   const SIZES = [['md', ''], ['sm', ' btm-button--sm']];
   const head = `<div></div><div></div>${STATES.map(([s]) => `<div class="text-caption muted">${s}</div>`).join('')}`;

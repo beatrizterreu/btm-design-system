@@ -29,6 +29,11 @@ A personal playground to learn how to build a multiplatform design system where 
 | Docs | Generated from the same tokens, published on GitHub Pages |
 | AI layer | Claude Code + Figma |
 
+## For AI agents
+
+- **DESIGN.md**: what BTM is and how to use it. Generated from the tokens.
+- **CLAUDE.md**: working rules for Claude Code and other agents.
+
 ## Structure
 
 ```

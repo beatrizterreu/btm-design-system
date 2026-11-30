@@ -1,5 +1,6 @@
 {
   "button": {
+    "$description": "Pill-shaped button based on the portfolio button. Variants: primary, secondary, neutral. Sizes: md (48px), sm (40px). States: default, hover, pressed, focus, disabled.",
     "radius": {
       "$type": "dimension",
       "$value": "{radius.full}"
@@ -90,6 +91,7 @@
       }
     },
     "primary": {
+      "$description": "Main action. One per view, ideally.",
       "$type": "color",
       "bg": {
         "$value": "{color.action.default}"
@@ -114,6 +116,7 @@
       }
     },
     "secondary": {
+      "$description": "Alternative action next to a primary one.",
       "$type": "color",
       "bg": {
         "$value": "#00000000"
@@ -138,6 +141,7 @@
       }
     },
     "neutral": {
+      "$description": "Strong action that is not the brand color, e.g. in navigation.",
       "$type": "color",
       "bg": {
         "$value": "{color.text.default}"
