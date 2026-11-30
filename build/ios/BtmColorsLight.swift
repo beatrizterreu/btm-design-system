@@ -81,4 +81,14 @@ public class BtmColorsLight {
     public static let colorTextMuted = UIColor(red: 0.278, green: 0.333, blue: 0.412, alpha: 1) /** Secondary text and captions. */
     public static let colorTextOnAction = UIColor(red: 1.000, green: 1.000, blue: 1.000, alpha: 1) /** Text on primary actions. */
     public static let colorWhite = UIColor(red: 1.000, green: 1.000, blue: 1.000, alpha: 1)
+    public static let linkArrowColor = UIColor(red: 0.059, green: 0.090, blue: 0.165, alpha: 1)
+    public static let linkArrowColorHover = UIColor(red: 0.059, green: 0.463, blue: 0.431, alpha: 1)
+    public static let linkFocusRingColor = UIColor(red: 0.059, green: 0.463, blue: 0.431, alpha: 1)
+    public static let linkInlineColor = UIColor(red: 0.059, green: 0.463, blue: 0.431, alpha: 1)
+    public static let linkInlineColorHover = UIColor(red: 0.067, green: 0.369, blue: 0.349, alpha: 1)
+    public static let linkNavColor = UIColor(red: 0.278, green: 0.333, blue: 0.412, alpha: 1)
+    public static let linkNavColorHover = UIColor(red: 0.059, green: 0.090, blue: 0.165, alpha: 1)
+    public static let linkNavUnderlineColor = UIColor(red: 0.059, green: 0.463, blue: 0.431, alpha: 1)
+    public static let linkSubtleColor = UIColor(red: 0.278, green: 0.333, blue: 0.412, alpha: 1)
+    public static let linkSubtleColorHover = UIColor(red: 0.059, green: 0.463, blue: 0.431, alpha: 1)
 }

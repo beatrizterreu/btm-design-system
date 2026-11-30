@@ -89,6 +89,9 @@
   --button-size-sm-padding-x: 20px;
   --button-secondary-bg: rgba(0, 0, 0, 0);
   --button-secondary-bg-hover: rgba(0, 0, 0, 0);
+  --link-icon-size: 16px; /** Width and height of the arrow icon. */
+  --link-inline-underline-thickness: 1px;
+  --link-arrow-font-size: 15px;
   --color-background-page: var(--color-white); /** Main page background. */
   --color-background-surface: var(--color-slate-50); /** Cards and raised areas. */
   --color-background-subtle: var(--color-teal-50); /** Panels and highlighted areas. */
@@ -114,6 +117,21 @@
   --button-focus-ring-width: var(--border-width-default);
   --button-focus-ring-offset: var(--border-width-default);
   --button-size-sm-font-size: var(--font-size-14); /** Height 40px. */
+  --link-duration: var(--duration-default);
+  --link-easing: var(--easing-standard);
+  --link-focus-ring-width: var(--border-width-default);
+  --link-focus-ring-offset: var(--border-width-default);
+  --link-focus-radius: var(--radius-sm);
+  --link-inline-underline-thickness-hover: var(--border-width-default);
+  --link-inline-underline-offset: var(--space-xs);
+  --link-nav-underline-height: var(--border-width-default);
+  --link-nav-underline-offset: var(--space-xs);
+  --link-nav-font-size: var(--font-size-14);
+  --link-nav-font-weight: var(--font-weight-medium);
+  --link-arrow-gap: var(--space-sm);
+  --link-arrow-gap-hover: var(--space-md);
+  --link-arrow-font-weight: var(--font-weight-semibold);
+  --link-subtle-font-size: var(--font-size-14);
   --button-focus-ring-color: var(--color-action-default);
   --button-primary-bg: var(--color-action-default);
   --button-primary-bg-hover: var(--color-action-hover);
@@ -135,4 +153,14 @@
   --button-neutral-border: var(--color-text-default);
   --button-neutral-border-hover: var(--color-action-default);
   --button-neutral-border-pressed: var(--color-action-pressed);
+  --link-focus-ring-color: var(--color-action-default);
+  --link-inline-color: var(--color-action-default);
+  --link-inline-color-hover: var(--color-action-hover);
+  --link-nav-color: var(--color-text-muted);
+  --link-nav-color-hover: var(--color-text-default);
+  --link-nav-underline-color: var(--color-action-default);
+  --link-arrow-color: var(--color-text-default);
+  --link-arrow-color-hover: var(--color-action-default);
+  --link-subtle-color: var(--color-text-muted);
+  --link-subtle-color-hover: var(--color-action-default);
 }

@@ -76,4 +76,14 @@
   <color name="button_neutral_border">#ff0f172a</color>
   <color name="button_neutral_border_hover">#ff0f766e</color>
   <color name="button_neutral_border_pressed">#ff134e4a</color>
+  <color name="link_focus_ring_color">#ff0f766e</color>
+  <color name="link_inline_color">#ff0f766e</color>
+  <color name="link_inline_color_hover">#ff115e59</color>
+  <color name="link_nav_color">#ff475569</color>
+  <color name="link_nav_color_hover">#ff0f172a</color>
+  <color name="link_nav_underline_color">#ff0f766e</color>
+  <color name="link_arrow_color">#ff0f172a</color>
+  <color name="link_arrow_color_hover">#ff0f766e</color>
+  <color name="link_subtle_color">#ff475569</color>
+  <color name="link_subtle_color_hover">#ff0f766e</color>
 </resources>

@@ -84,4 +84,14 @@ class BtmColorsDark {
     static const colorTextMuted = Color(0xFF94A3B8); /** Secondary text and captions. */
     static const colorTextOnAction = Color(0xFF042F2E); /** Text on primary actions. */
     static const colorWhite = Color(0xFFFFFFFF);
+    static const linkArrowColor = Color(0xFFF8FAFC);
+    static const linkArrowColorHover = Color(0xFF2DD4BF);
+    static const linkFocusRingColor = Color(0xFF2DD4BF);
+    static const linkInlineColor = Color(0xFF2DD4BF);
+    static const linkInlineColorHover = Color(0xFF5EEAD4);
+    static const linkNavColor = Color(0xFF94A3B8);
+    static const linkNavColorHover = Color(0xFFF8FAFC);
+    static const linkNavUnderlineColor = Color(0xFF2DD4BF);
+    static const linkSubtleColor = Color(0xFF94A3B8);
+    static const linkSubtleColorHover = Color(0xFF2DD4BF);
 }

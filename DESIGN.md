@@ -81,6 +81,26 @@ Pill-shaped button based on the portfolio button. Variants: primary, secondary, 
 <a class="btm-button btm-button--secondary btm-button--sm" href="#">View case</a>
 ```
 
+### Link
+
+Text links based on the portfolio links. Variants: inline, nav, arrow, subtle. States: default, hover, focus.
+
+| Class | Use it for |
+|---|---|
+| `.btm-link--inline` | Links inside a paragraph. Always underlined so they stand out from the text. |
+| `.btm-link--nav` | Navigation links in headers. Underline grows on hover. |
+| `.btm-link--arrow` | Standalone link that leads somewhere, e.g. View case. The arrow moves away on hover. |
+| `.btm-link--subtle` | Low emphasis links, e.g. footer and social links. |
+
+- Nav: add `aria-current="page"` to the current page.
+- Arrow: an inline 16px SVG after the label, using `currentColor`.
+- Never style a link as a button or a button as a link: links go somewhere, buttons do something.
+
+```html
+<p>You can <a class="btm-link btm-link--inline" href="#">read how it works</a>.</p>
+<a class="btm-link btm-link--arrow" href="#">View case <svg>...</svg></a>
+```
+
 ## Files to load (web)
 
 ```html
@@ -88,6 +108,7 @@ Pill-shaped button based on the portfolio button. Variants: primary, secondary, 
 <link rel="stylesheet" href="build/css/dark.css">
 <link rel="stylesheet" href="build/css/text-styles.css">
 <link rel="stylesheet" href="build/css/components/button.css">
+<link rel="stylesheet" href="build/css/components/link.css">
 ```
 
 ## In Figma
