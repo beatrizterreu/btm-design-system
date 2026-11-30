@@ -127,11 +127,14 @@
   --link-nav-underline-height: var(--border-width-default);
   --link-nav-underline-offset: var(--space-xs);
   --link-nav-font-size: var(--font-size-14);
+  --link-nav-line-height: var(--font-line-height-20);
   --link-nav-font-weight: var(--font-weight-medium);
   --link-arrow-gap: var(--space-sm);
-  --link-arrow-gap-hover: var(--space-md);
+  --link-arrow-gap-hover: var(--space-md); /** Visual gap on hover. The icon moves with a transform, so nothing around the link shifts. */
+  --link-arrow-line-height: var(--font-line-height-20);
   --link-arrow-font-weight: var(--font-weight-semibold);
   --link-subtle-font-size: var(--font-size-14);
+  --link-subtle-line-height: var(--font-line-height-20);
   --button-focus-ring-color: var(--color-action-default);
   --button-primary-bg: var(--color-action-default);
   --button-primary-bg-hover: var(--color-action-hover);

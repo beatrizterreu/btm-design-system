@@ -21,7 +21,6 @@
   cursor: pointer;
   transition:
     color var(--link-duration) var(--link-easing),
-    gap var(--link-duration) var(--link-easing),
     text-decoration-thickness var(--link-duration) var(--link-easing);
 }
 
@@ -42,6 +41,7 @@
   position: relative;
   text-decoration: none;
   font-size: var(--link-nav-font-size);
+  line-height: var(--link-nav-line-height);
   font-weight: var(--link-nav-font-weight);
 }
 .btm-link--nav::after {
@@ -67,13 +67,16 @@
   gap: var(--link-arrow-gap);
   text-decoration: none;
   font-size: var(--link-arrow-font-size);
+  line-height: var(--link-arrow-line-height);
   font-weight: var(--link-arrow-font-weight);
 }
-.btm-link--arrow:hover { gap: var(--link-arrow-gap-hover); }
+/* The icon moves with a transform instead of a wider gap, so nothing around the link shifts */
+.btm-link--arrow:hover svg { transform: translateX(calc(var(--link-arrow-gap-hover) - var(--link-arrow-gap))); }
 .btm-link--arrow svg {
   width: var(--link-icon-size);
   height: var(--link-icon-size);
   flex-shrink: 0;
+  transition: transform var(--link-duration) var(--link-easing);
 }
 
 /* Subtle: footer and social links */
@@ -82,10 +85,12 @@
   --_color-hover: var(--link-subtle-color-hover);
   text-decoration: none;
   font-size: var(--link-subtle-font-size);
+  line-height: var(--link-subtle-line-height);
 }
 
 .btm-link--nav:hover, .btm-link--arrow:hover, .btm-link--subtle:hover { text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .btm-link, .btm-link--nav::after { transition: none; }
+  .btm-link, .btm-link--nav::after, .btm-link--arrow svg { transition: none; }
+  .btm-link--arrow:hover svg { transform: none; }
 }
