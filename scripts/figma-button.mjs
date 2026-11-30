@@ -3,6 +3,8 @@
 // tokens/component/button.json and src/components/button/button.css.
 //
 //   Page:   "BTM Design System" (must exist, no pages are created)
+//   Where:  inside the Section "Components" on that page (created if missing,
+//           grown to fit, new frames go below what is already in it)
 //   Frame:  "Button · Component set", with a state matrix like the docs:
 //           variants in row groups (md row, sm row), states in columns.
 //   Set:    "Button", 30 variants  variant=primary|secondary|neutral,
@@ -28,6 +30,8 @@ import {
 
 const DRY_RUN = process.argv.includes('--dry-run');
 const PAGE = 'BTM Design System';
+const SECTION = 'Components';   // Figma Section on PAGE that holds the frame
+const SECTION_PAD = 160;        // space between the section edge and its frames
 const FRAME = 'Button · Component set';
 const SET = 'Button';
 const LABEL = 'Label';
@@ -104,7 +108,7 @@ for (const v of VARIANTS) for (const s of SIZES) for (const st of STATES) {
 const uniqueRaws = [...new Set(raws)];
 
 const spec = {
-  page: PAGE, frame: FRAME, set: SET, label: LABEL, svg: ARROW_SVG,
+  page: PAGE, section: SECTION, sectionPad: SECTION_PAD, frame: FRAME, set: SET, label: LABEL, svg: ARROW_SVG,
   common, sizes, variants, smTextStyle: SM_TEXT_STYLE, fontFamily: 'font/family/body',
   states: STATES, variantNames: VARIANTS, sizeNames: SIZES,
   grid: { colGap: 'space/lg', rowGap: 'space/md', groupGap: 'space/lg', padding: 'space/lg', radius: 'radius/lg' },
@@ -138,7 +142,8 @@ return JSON.stringify({
   primitiveVars: want.filter(n => !sem.has(n) && prim.has(n)).length,
   missingStyles: styles.filter(n => !local.has(n)),
   page: !!page,
-  frameExists: page ? !!page.findChild(n => n.name === ${JSON.stringify(FRAME)}) : false,
+  section: page ? !!page.findChild(n => n.type === 'SECTION' && n.name === ${JSON.stringify(SECTION)}) : false,
+  frameExists: page ? !!page.findOne(n => n.name === ${JSON.stringify(FRAME)}) : false,
 });
 `;
 
@@ -151,8 +156,9 @@ const problems = [];
 const page = figma.root.children.find(p => p.name === S.page);
 if (!page) return JSON.stringify({ error: 'page ' + S.page + ' not found' });
 await page.loadAsync();
-if (page.findChild(n => n.name === S.frame)) return JSON.stringify({ error: '"' + S.frame + '" already exists, not touching it' });
+if (page.findOne(n => n.name === S.frame)) return JSON.stringify({ error: '"' + S.frame + '" already exists, not touching it' });
 const __before = new Set([...page.children, ...figma.currentPage.children].map(n => n.id));
+let __frame = null;
 try {
 
 const sem = await __varsIn(${JSON.stringify(SEMANTIC)});
@@ -255,6 +261,7 @@ for (const x of S.variants) {
 
 // ---- frame + matrix
 const frame = figma.createFrame();
+__frame = frame;
 frame.name = S.frame;
 page.appendChild(frame);
 frame.layoutMode = 'VERTICAL';
@@ -319,10 +326,24 @@ for (const l of sizeLabels) { matrix.appendChild(l.t); l.t.x = col1; l.t.y = set
 S.states.forEach((st, i) => { const t = headers[i]; matrix.appendChild(t); t.x = setX + i * (w + colGap); t.y = 0; });
 matrix.resizeWithoutConstraints(setX + set.width, setY + set.height);
 
-// park the frame to the right of anything already on the page
-const others = page.children.filter(n => n !== frame);
-frame.x = others.length ? Math.max(...others.map(n => n.x + n.width)) + 200 : 0;
-frame.y = 0;
+// put the frame in the "Components" section, below what is already there,
+// and grow the section so everything stays inside it
+let section = page.children.find(n => n.type === 'SECTION' && n.name === S.section);
+if (!section) {
+  section = figma.createSection();
+  section.name = S.section;
+  page.appendChild(section);
+  const others = page.children.filter(n => n !== section && n !== frame);
+  section.x = others.length ? Math.max(...others.map(n => n.x + n.width)) + 480 : 0;
+  section.y = 0;
+}
+const inSection = section.children.filter(n => n !== frame);
+section.appendChild(frame);
+frame.x = S.sectionPad;
+frame.y = inSection.length ? Math.max(...inSection.map(n => n.y + n.height)) + S.sectionPad : S.sectionPad;
+section.resizeWithoutConstraints(
+  Math.max(section.width, frame.x + frame.width + S.sectionPad),
+  Math.max(section.height, frame.y + frame.height + S.sectionPad));
 if (figma.currentPage === page) figma.viewport.scrollAndZoomIntoView([frame]);
 
 return JSON.stringify({
@@ -333,6 +354,8 @@ return JSON.stringify({
 });
 } catch (e) {
   let cleaned = 0;
+  // the frame may already sit inside an existing section
+  if (__frame && !__frame.removed) { __frame.remove(); cleaned++; }
   for (const n of [...page.children, ...figma.currentPage.children]) if (!__before.has(n.id) && !n.removed) { n.remove(); cleaned++; }
   return JSON.stringify({ error: e.message, cleanedUp: cleaned, problems });
 }
@@ -344,7 +367,7 @@ requireFigmaCli();
 const check = figmaEval(checkCode);
 
 console.log(`\n== Button -> Figma${DRY_RUN ? ' (DRY RUN, nothing written)' : ''}`);
-console.log(`Page "${PAGE}": ${check.page ? 'found' : 'MISSING'}  |  frame "${FRAME}": ${check.frameExists ? 'ALREADY EXISTS (script will stop)' : 'would create'}`);
+console.log(`Page "${PAGE}": ${check.page ? 'found' : 'MISSING'}  |  section "${SECTION}": ${check.section ? 'found' : 'would create'}  |  frame "${FRAME}": ${check.frameExists ? 'ALREADY EXISTS (script will stop)' : 'would create inside the section'}`);
 console.log(`Component set "${SET}": ${variants.length} variants (${VARIANTS.length} variants x ${SIZES.length} sizes x ${STATES.length} states), properties: label (text, "${LABEL}"), icon (boolean, on)`);
 console.log(`Variables bound: ${neededVars.size} (${check.semanticVars} Semantic, ${check.primitiveVars} Primitives)${check.missingVars.length ? '  MISSING: ' + check.missingVars.join(', ') : ', all exist'}`);
 console.log(`Text styles: ${[...neededStyles].join(', ')}${check.missingStyles.length ? '  MISSING: ' + check.missingStyles.join(', ') : ' (all exist)'}`);
