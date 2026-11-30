@@ -44,6 +44,7 @@ const light = flatten(read('semantic/color.light.json'));
 const dark = flatten(read('semantic/color.dark.json'));
 const textStyles = flatten(read('semantic/typography.json'));
 const button = flatten(read('component/button.json'));
+const link = flatten(read('component/link.json'));
 const prims = [primColor, primType, primDim];
 
 // ---------- contrast ----------
@@ -88,7 +89,7 @@ function overviewPage() {
   return `${intro('Design system', 'BTM Design System', 'Tokens, Figma and code in sync. Every page here is generated from the tokens in the repo, so it always matches what designers and developers use.')}
   <div class="cards">
     ${card('foundations/color.html', 'Foundations', 'Color, typography and dimensions. The base everything else is built on.')}
-    ${card('components/button.html', 'Components', 'Reusable pieces of UI, built only with tokens.')}
+    ${card('components/button.html', 'Components', 'Button and Link. Reusable pieces of UI, built only with tokens.')}
     ${card('patterns/index.html', 'Patterns', 'Combinations of components that solve a common need.')}
     ${card('pages/index.html', 'Pages', 'Full pages and templates built with BTM.')}
   </div>`;
@@ -191,6 +192,38 @@ function buttonPage() {
   <h2 class="text-h2 section-title">Tokens</h2>${tokenTable(button)}`;
 }
 
+
+function linkPage() {
+  const arrow = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const tree = read('component/link.json').link;
+  const VARIANTS = ['inline', 'nav', 'arrow', 'subtle'].map((k) => [k, tree[k].$description || '']);
+  const LABEL = { inline: 'read the case', nav: 'Projects', arrow: `View case ${arrow}`, subtle: 'LinkedIn' };
+  const STATES = [['default', ''], ['hover', ' is-hover'], ['focus', ' is-focus']];
+  const head = `<div></div>${STATES.map(([s]) => `<div class="text-caption muted">${s}</div>`).join('')}`;
+  const body = VARIANTS.map(([v]) => `
+    <div class="mx-variant"><strong>${v}</strong></div>
+    ${STATES.map(([, c]) => `<div><a class="btm-link btm-link--${v}${c}" href="#" tabindex="-1" onclick="return false">${LABEL[v]}</a></div>`).join('')}`).join('');
+  const usage = VARIANTS.map(([v, d]) => `<tr><td><code>.btm-link--${v}</code></td><td>${esc(d)}</td></tr>`).join('');
+  return `${intro('Components', 'Link', esc(tree.$description || ''))}
+  <div class="matrix-card"><div class="link-matrix">${head}${body}</div></div>
+  <h2 class="text-h2 section-title">In context</h2>
+  <div class="card link-context">
+    <nav class="ctx-nav"><strong class="brand">Alba</strong><span><a class="btm-link btm-link--nav" href="#" aria-current="page" onclick="return false">Projects</a><a class="btm-link btm-link--nav" href="#" onclick="return false">About</a><a class="btm-link btm-link--nav" href="#" onclick="return false">Contact</a></span></nav>
+    <p class="text-body">Clear aligners are planned digitally from the first visit. You can <a class="btm-link btm-link--inline" href="#" onclick="return false">read how the treatment works</a> before booking.</p>
+    <a class="btm-link btm-link--arrow" href="#" onclick="return false">View case ${arrow}</a>
+    <div class="ctx-footer"><a class="btm-link btm-link--subtle" href="#" onclick="return false">LinkedIn</a><a class="btm-link btm-link--subtle" href="#" onclick="return false">Email</a></div>
+  </div>
+  <h2 class="text-h2 section-title">When to use</h2>
+  <div class="table-wrap"><table><thead><tr><th>Variant</th><th>Use it for</th></tr></thead><tbody>${usage}</tbody></table></div>
+  <h2 class="text-h2 section-title">Usage</h2>
+  <pre><code>&lt;link rel="stylesheet" href="css/components/link.css"&gt;
+
+&lt;a class="btm-link btm-link--inline" href="#"&gt;read the case&lt;/a&gt;
+&lt;a class="btm-link btm-link--arrow" href="#"&gt;View case &lt;svg&gt;...&lt;/svg&gt;&lt;/a&gt;</code></pre>
+  <p class="muted">Nav links: add <code>aria-current="page"</code> to the current page and the underline stays visible.</p>
+  <h2 class="text-h2 section-title">Tokens</h2>${tokenTable(link)}`;
+}
+
 const emptyPage = (eyebrow, title, text) => () => `${intro(eyebrow, title, text)}
   <div class="card empty"><strong>Nothing here yet</strong><span class="muted">This section will fill up as BTM grows.</span></div>`;
 
@@ -201,6 +234,7 @@ const PAGES = [
   { section: 'Foundations', title: 'Typography', file: 'foundations/typography.html', render: typographyPage },
   { section: 'Foundations', title: 'Dimensions', file: 'foundations/dimensions.html', render: dimensionPage },
   { section: 'Components', title: 'Button', file: 'components/button.html', render: buttonPage },
+  { section: 'Components', title: 'Link', file: 'components/link.html', render: linkPage },
   { section: 'Patterns', title: 'Overview', file: 'patterns/index.html', render: emptyPage('Patterns', 'Patterns', 'Combinations of components that solve a common need, like a card grid or a contact block.') },
   { section: 'Pages', title: 'Overview', file: 'pages/index.html', render: emptyPage('Pages', 'Pages', 'Full pages and templates built with BTM, starting with the portfolio.') },
 ];
@@ -273,6 +307,17 @@ const STYLE = `
   .btm-button.is-hover svg { transform: translateX(var(--button-icon-shift)); }
   .btm-button.is-pressed { background: var(--_bg-pressed); border-color: var(--_border-pressed); color: var(--_text-hover); }
   .btm-button.is-focus { outline: var(--button-focus-ring-width) solid var(--button-focus-ring-color); outline-offset: var(--button-focus-ring-offset); }
+  .link-matrix { display: grid; grid-template-columns: 96px repeat(3, max-content); gap: 24px 48px; align-items: center; padding: 6px; }
+  .btm-link.is-hover { color: var(--_color-hover); }
+  .btm-link--inline.is-hover { text-decoration-thickness: var(--link-inline-underline-thickness-hover); }
+  .btm-link--nav.is-hover::after { width: 100%; }
+  .btm-link--arrow.is-hover { gap: var(--link-arrow-gap-hover); }
+  .btm-link.is-focus { outline: var(--link-focus-ring-width) solid var(--link-focus-ring-color); outline-offset: var(--link-focus-ring-offset); }
+  .link-context { margin-top: 16px; gap: 24px; }
+  .ctx-nav { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--color-border-subtle); }
+  .ctx-nav span { display: flex; gap: 24px; }
+  .ctx-nav .brand { font-size: 18px; }
+  .ctx-footer { display: flex; gap: 24px; padding-top: 16px; border-top: 1px solid var(--color-border-subtle); }
   footer { margin-top: 64px; color: var(--color-text-muted); font-size: 14px; }
   footer a { color: var(--color-action-default); }
   @media (max-width: 900px) {

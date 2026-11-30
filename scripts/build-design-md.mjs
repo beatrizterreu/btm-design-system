@@ -40,6 +40,7 @@ const light = flatten(read('semantic/color.light.json'));
 const dark = flatten(read('semantic/color.dark.json'));
 const textStyles = flatten(read('semantic/typography.json'));
 const buttonTree = read('component/button.json').button;
+const linkTree = read('component/link.json').link;
 const prims = [primColor, primType, primDim];
 
 const colorRows = [...light.values()].map((t) => {
@@ -120,6 +121,23 @@ ${variants}
 <a class="btm-button btm-button--secondary btm-button--sm" href="#">View case</a>
 \`\`\`
 
+### Link
+
+${linkTree.$description || ''}
+
+| Class | Use it for |
+|---|---|
+${['inline', 'nav', 'arrow', 'subtle'].map((k) => `| \`.btm-link--${k}\` | ${cell(linkTree[k].$description || '')} |`).join('\n')}
+
+- Nav: add \`aria-current="page"\` to the current page.
+- Arrow: an inline 16px SVG after the label, using \`currentColor\`.
+- Never style a link as a button or a button as a link: links go somewhere, buttons do something.
+
+\`\`\`html
+<p>You can <a class="btm-link btm-link--inline" href="#">read how it works</a>.</p>
+<a class="btm-link btm-link--arrow" href="#">View case <svg>...</svg></a>
+\`\`\`
+
 ## Files to load (web)
 
 \`\`\`html
@@ -127,6 +145,7 @@ ${variants}
 <link rel="stylesheet" href="build/css/dark.css">
 <link rel="stylesheet" href="build/css/text-styles.css">
 <link rel="stylesheet" href="build/css/components/button.css">
+<link rel="stylesheet" href="build/css/components/link.css">
 \`\`\`
 
 ## In Figma

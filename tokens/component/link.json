@@ -1,0 +1,47 @@
+{
+  "link": {
+    "$description": "Text links based on the portfolio links. Variants: inline, nav, arrow, subtle. States: default, hover, focus.",
+    "duration": { "$type": "duration", "$value": "{duration.default}" },
+    "easing": { "$type": "cubicBezier", "$value": "{easing.standard}" },
+    "icon-size": { "$type": "dimension", "$value": "16px", "$description": "Width and height of the arrow icon." },
+    "focus": {
+      "ring-color": { "$type": "color", "$value": "{color.action.default}" },
+      "ring-width": { "$type": "dimension", "$value": "{border-width.default}" },
+      "ring-offset": { "$type": "dimension", "$value": "{border-width.default}" },
+      "radius": { "$type": "dimension", "$value": "{radius.sm}" }
+    },
+    "inline": {
+      "$description": "Links inside a paragraph. Always underlined so they stand out from the text.",
+      "color": { "$type": "color", "$value": "{color.action.default}" },
+      "color-hover": { "$type": "color", "$value": "{color.action.hover}" },
+      "underline-thickness": { "$type": "dimension", "$value": "1px" },
+      "underline-thickness-hover": { "$type": "dimension", "$value": "{border-width.default}" },
+      "underline-offset": { "$type": "dimension", "$value": "{space.xs}" }
+    },
+    "nav": {
+      "$description": "Navigation links in headers. Underline grows on hover.",
+      "color": { "$type": "color", "$value": "{color.text.muted}" },
+      "color-hover": { "$type": "color", "$value": "{color.text.default}" },
+      "underline-color": { "$type": "color", "$value": "{color.action.default}" },
+      "underline-height": { "$type": "dimension", "$value": "{border-width.default}" },
+      "underline-offset": { "$type": "dimension", "$value": "{space.xs}" },
+      "font-size": { "$type": "dimension", "$value": "{font.size.14}" },
+      "font-weight": { "$type": "fontWeight", "$value": "{font.weight.medium}" }
+    },
+    "arrow": {
+      "$description": "Standalone link that leads somewhere, e.g. View case. The arrow moves away on hover.",
+      "color": { "$type": "color", "$value": "{color.text.default}" },
+      "color-hover": { "$type": "color", "$value": "{color.action.default}" },
+      "gap": { "$type": "dimension", "$value": "{space.sm}" },
+      "gap-hover": { "$type": "dimension", "$value": "{space.md}" },
+      "font-size": { "$type": "dimension", "$value": "15px" },
+      "font-weight": { "$type": "fontWeight", "$value": "{font.weight.semibold}" }
+    },
+    "subtle": {
+      "$description": "Low emphasis links, e.g. footer and social links.",
+      "color": { "$type": "color", "$value": "{color.text.muted}" },
+      "color-hover": { "$type": "color", "$value": "{color.action.default}" },
+      "font-size": { "$type": "dimension", "$value": "{font.size.14}" }
+    }
+  }
+}

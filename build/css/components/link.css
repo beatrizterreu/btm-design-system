@@ -1,0 +1,91 @@
+/* BTM Link
+   Uses only BTM tokens, so it follows light and dark automatically.
+
+   <a class="btm-link btm-link--inline" href="#">read the case</a>
+   <a class="btm-link btm-link--nav" href="#">Projects</a>
+   <a class="btm-link btm-link--arrow" href="#">View case <svg>...</svg></a>
+   <a class="btm-link btm-link--subtle" href="#">LinkedIn</a>
+
+   Variants: --inline (default), --nav, --arrow, --subtle
+*/
+
+.btm-link {
+  --_color: var(--link-inline-color);
+  --_color-hover: var(--link-inline-color-hover);
+
+  color: var(--_color);
+  text-decoration: underline;
+  text-decoration-thickness: var(--link-inline-underline-thickness);
+  text-underline-offset: var(--link-inline-underline-offset);
+  border-radius: var(--link-focus-radius);
+  cursor: pointer;
+  transition:
+    color var(--link-duration) var(--link-easing),
+    gap var(--link-duration) var(--link-easing),
+    text-decoration-thickness var(--link-duration) var(--link-easing);
+}
+
+.btm-link:hover {
+  color: var(--_color-hover);
+  text-decoration-thickness: var(--link-inline-underline-thickness-hover);
+}
+
+.btm-link:focus-visible {
+  outline: var(--link-focus-ring-width) solid var(--link-focus-ring-color);
+  outline-offset: var(--link-focus-ring-offset);
+}
+
+/* Nav: no underline at rest, a bar grows from the left on hover */
+.btm-link--nav {
+  --_color: var(--link-nav-color);
+  --_color-hover: var(--link-nav-color-hover);
+  position: relative;
+  text-decoration: none;
+  font-size: var(--link-nav-font-size);
+  font-weight: var(--link-nav-font-weight);
+}
+.btm-link--nav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: calc(-1 * var(--link-nav-underline-offset));
+  width: 0;
+  height: var(--link-nav-underline-height);
+  background: var(--link-nav-underline-color);
+  transition: width var(--link-duration) var(--link-easing);
+}
+.btm-link--nav:hover::after,
+.btm-link--nav[aria-current="page"]::after { width: 100%; }
+.btm-link--nav[aria-current="page"] { color: var(--_color-hover); }
+
+/* Arrow: standalone link with an icon that moves away on hover */
+.btm-link--arrow {
+  --_color: var(--link-arrow-color);
+  --_color-hover: var(--link-arrow-color-hover);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--link-arrow-gap);
+  text-decoration: none;
+  font-size: var(--link-arrow-font-size);
+  font-weight: var(--link-arrow-font-weight);
+}
+.btm-link--arrow:hover { gap: var(--link-arrow-gap-hover); }
+.btm-link--arrow svg {
+  width: var(--link-icon-size);
+  height: var(--link-icon-size);
+  flex-shrink: 0;
+}
+
+/* Subtle: footer and social links */
+.btm-link--subtle {
+  --_color: var(--link-subtle-color);
+  --_color-hover: var(--link-subtle-color-hover);
+  text-decoration: none;
+  font-size: var(--link-subtle-font-size);
+}
+
+.btm-link--nav:hover, .btm-link--arrow:hover, .btm-link--subtle:hover { text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btm-link, .btm-link--nav::after { transition: none; }
+}
